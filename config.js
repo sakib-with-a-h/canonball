@@ -13,9 +13,9 @@ window.CANONBALL_CONFIG = {
   //    category is best), and copy the four values it shows into the fields below.
   discussions: {
     repo: "yourname/canonball",       // e.g. "owner/canonball"
-    repoId: "",     // e.g. "R_kgDO…"
-    category: "",   // e.g. "General"
-    categoryId: "" // e.g. "DIC_kwDO…"
+    repoId: "R_kgDOWpDb3Q",     // e.g. "R_kgDO…"
+    category: "Announcements",   // e.g. "General"
+    categoryId: "DIC_kwDOWpDb3c4DO19S" // e.g. "DIC_kwDO…"
   },
 
   // Optional link to a live chat room (Discord, Matrix, …), shown next to the discussion threads.
