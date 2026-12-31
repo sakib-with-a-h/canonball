@@ -523,6 +523,7 @@
       homeView(false);
       if (!S.seenIntro) openHelp(true);
     });
+    watchViewportSize();
     setInterval(wardenTick, 250);
     watchData();
   }
@@ -1097,7 +1098,8 @@
 
   function fitView(animate = true) {
     const r = viewportRect();
-    if (!r.width) return;
+    if (!r.width || !r.height) return;
+    camPlaced = true;
     const cover = inspectorCover();
     const w = r.width - cover.right;
     const h = r.height - cover.bottom;
@@ -1110,7 +1112,8 @@
   /** Readable starting view: the first universe's lane, starting where its story gets busy. */
   function homeView(animate = true) {
     const r = viewportRect();
-    if (!r.width || !LAY.rows.length) return;
+    if (!r.width || !r.height || !LAY.rows.length) return;
+    camPlaced = true;
     const first = LAY.rows[0].tl;
     const w = worldOf(first);
     const busy = w.events.find((e) => e.year >= 1900) || w.events[0];
@@ -1118,6 +1121,35 @@
     const startX = busy ? X(busy.year) - 380 : X(w.startYear) - 300;
     const target = { scale, x: 24 - startX * scale, y: r.height * 0.32 - laneY(first) * scale };
     animate ? animateView(target) : ((view = target), applyTransform());
+  }
+
+  /*
+   * Phones often lay the page out after the first frame (in-app browsers, background tabs,
+   * link previews), so the map can still be 0×0 when boot places the camera. Place it as soon
+   * as the map has a real size, and keep the same spot centred when the screen rotates or resizes.
+   */
+  let camPlaced = false;
+  function watchViewportSize() {
+    const vp = $("viewport");
+    let last = { w: vp.clientWidth, h: vp.clientHeight };
+    const onSize = () => {
+      const w = vp.clientWidth, h = vp.clientHeight;
+      if (!w || !h) return;
+      if (!camPlaced) {
+        homeView(false);
+      } else if (last.w && last.h && (w !== last.w || h !== last.h)) {
+        cancelAnimationFrame(camAnim);
+        view.x += (w - last.w) / 2;
+        view.y += (h - last.h) / 2;
+        applyTransform();
+      }
+      last = { w, h };
+    };
+    if (window.ResizeObserver) new ResizeObserver(onSize).observe(vp);
+    window.addEventListener("resize", onSize);
+    window.addEventListener("orientationchange", () => setTimeout(onSize, 250));
+    window.addEventListener("pageshow", onSize);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) onSize(); });
   }
 
   function focusPoint(wx, wy, scale = Math.max(view.scale, 0.85), animate = true) {

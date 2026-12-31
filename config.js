@@ -4,7 +4,7 @@
  */
 window.CANONBALL_CONFIG = {
   // Your GitHub repository as "owner/name". Turns on the Fork, Report a mistake and Edit links.
-  repo: "",
+  repo: "sakib-with-a-h/canonball",
 
   // Discussion threads, powered by giscus (https://giscus.app) and your repo's GitHub Discussions.
   // 1. Make the repo public and turn on Discussions (Settings → General → Features).
@@ -12,7 +12,7 @@ window.CANONBALL_CONFIG = {
   // 3. Open https://giscus.app, enter your repo, pick a category (an "Announcements"-type
   //    category is best), and copy the four values it shows into the fields below.
   discussions: {
-    repo: "yourname/canonball",       // e.g. "owner/canonball"
+    repo: "sakib-with-a-h/canonball",     // e.g. "owner/canonball"
     repoId: "R_kgDOWpDb3Q",     // e.g. "R_kgDO…"
     category: "Announcements",   // e.g. "General"
     categoryId: "DIC_kwDOWpDb3c4DO19S" // e.g. "DIC_kwDO…"
