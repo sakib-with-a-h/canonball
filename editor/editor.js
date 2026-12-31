@@ -446,6 +446,7 @@
       if (u.parent) u.parent = fn("universe", u.parent) ?? null;
       if (u.causedBy) u.causedBy = fn("event", u.causedBy) ?? null;
       if (u.closedBy) u.closedBy = fn("event", u.closedBy) ?? null;
+      if (u.terminatedBy) u.terminatedBy = fn("event", u.terminatedBy) ?? null;
       u.replaces = mapList("event", u.replaces);
     }
     for (const t of doc.titles) {
@@ -462,6 +463,7 @@
       e.universe = fn("universe", e.universe) ?? e.universe;
       if (e.titleRef) e.titleRef = fn("title", e.titleRef) ?? null;
       if (e.leadsTo) e.leadsTo = fn("event", e.leadsTo) ?? undefined;
+      if (e.incursion) e.incursion = fn("universe", e.incursion) ?? undefined;
       e.cast = mapList("character", e.cast);
       e.kills = mapList("character", e.kills);
       e.needs = e.needs
@@ -872,6 +874,7 @@
         ${branch ? F.select("parent", "Branches off", u.parent || "", [["", "— pick —"], ...doc.universes.filter((x) => x.id !== u.id).map((x) => [x.id, x.name])], { rerender: true }) : ""}
         ${branch ? F.num("divergeYear", "Splits off in", u.divergeYear, { help: "Everything before this year is inherited from the parent." }) : ""}
         ${branch ? F.select("causedBy", "Created by (time travel / nexus event)", u.causedBy || "", [["", "— nothing shown —"], ...doc.events.filter((e) => e.universe !== u.id).map((e) => [e.id, `${e.title} · ${uniName(e.universe)} ${fmtYear(e.year)}`])], { help: "The Explorer draws a time-travel arc from this event to where the branch splits off." }) : ""}
+        ${F.select("terminatedBy", "Destroyed by", u.terminatedBy || "", [["", "— still exists —"], ...doc.events.map((e) => [e.id, `${e.title} · ${uniName(e.universe)} ${fmtYear(e.year)}`])], { help: "If this universe is destroyed (an incursion, a collapse…). The Explorer stamps it TERMINATED." })}
         ${branch ? F.select("closedBy", "Closed by", u.closedBy || "", [["", "— still open —"], ...doc.events.filter((e) => e.universe !== u.id).map((e) => [e.id, `${e.title} · ${uniName(e.universe)} ${fmtYear(e.year)}`])], { help: "If something later closes or prunes this branch (e.g. the stones are returned)." }) : ""}
         ${F.num("startYear", branch ? "Starts (inherited if empty)" : "Starts in", u.startYear, { help: `Now ${fmtYear(r.start)}. Negative years are BC.` })}
         ${F.num("nowYear", branch ? "Ends (inherited if empty)" : "Ends in (its present)", u.nowYear, { help: `Now ${fmtYear(r.now)}.` })}
@@ -980,6 +983,7 @@
         ${F.check("outsideTime", "Happens outside time (TVA)", e.outsideTime)}
         ${F.select("titleRef", "From movie / series", e.titleRef || "", [["", "— none —"], ...titlesFor(e.universe).map((t) => [t.id, `${t.name}${t.universe !== e.universe ? " · " + uniName(t.universe) : ""}`])], { wide: true, rerender: true })}
         ${F.area("desc", "Description (your own words)", e.desc, { rows: 3 })}
+        ${F.select("incursion", "Incursion with", e.incursion || "", [["", "— none —"], ...doc.universes.filter((u) => u.id !== e.universe).map((u) => [u.id, u.name])], { wide: true, help: "Two Earths collide. The Explorer draws a warning link between them." })}
         ${F.select("leadsTo", "Time-travels to", e.leadsTo || "", [["", "— no jump —"], ...doc.events.filter((x) => x.id !== e.id).map((x) => [x.id, `${x.title} · ${uniName(x.universe)} ${fmtYear(x.year)}`])], { wide: true, help: "Someone jumps from this moment to another one. The Explorer draws it as an arc." })}
       </div>
       <section class="sec"><h3>CANON CHECK ${status ? `<span class="status ${status.status}">${esc(status.status.toUpperCase())}</span>` : `<span class="status absent">NOT ON THE MAP</span>`}</h3>
@@ -1441,7 +1445,7 @@
       }
       if (el.tagName === "SELECT" && el.dataset.path) {
         let v = parseVal(el);
-        if (["variantOf", "titleRef", "parent", "causedBy", "closedBy", "leadsTo"].includes(el.dataset.path)) v = v || null;
+        if (["variantOf", "titleRef", "parent", "causedBy", "closedBy", "terminatedBy", "leadsTo", "incursion"].includes(el.dataset.path)) v = v || null;
         mutate(() => {
           setAt(o, el.dataset.path, v);
           if (sel.type === "universe" && el.dataset.path === "kind") {

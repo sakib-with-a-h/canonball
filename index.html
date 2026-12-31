@@ -56,11 +56,13 @@
       <div class="bezel">
         <div class="screen" id="screen">
           <div class="stage" id="stage">
+            <div class="scr-head" id="scrHead"></div>
             <svg class="axis" id="axis" aria-hidden="true"></svg>
             <div class="viewport" id="viewport">
               <svg id="map" role="application" aria-label="Timeline map. Drag to pan, scroll or pinch to zoom, click a title or event for details.">
                 <defs>
                   <filter id="glow" filterUnits="userSpaceOnUse" x="-100000" y="-100000" width="400000" height="400000"><feGaussianBlur stdDeviation="3.2" result="b" /><feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
+                  <filter id="glowSoft" filterUnits="userSpaceOnUse" x="-100000" y="-100000" width="400000" height="400000"><feGaussianBlur stdDeviation="2" result="b" /><feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
                   <marker id="arrow-cause" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#ffc26b" /></marker>
                   <marker id="arrow-close" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#ff6b6b" /></marker>
                   <marker id="arrow-jump" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#c58cff" /></marker>
@@ -80,6 +82,7 @@
               <div class="countdown" id="countdown" hidden></div>
             </div>
 
+            <div class="evlog" id="evlog" hidden></div>
             <div class="lower" id="lower"></div>
 
             <aside class="panel" id="panel" hidden aria-live="polite">
@@ -141,6 +144,7 @@
           <span><i class="lg event"></i>Event</span>
           <span><i class="lg nexus"></i>Nexus (branch point)</span>
           <span><i class="lg travel"></i>Time travel</span>
+          <span><i class="lg incursion"></i>Incursion</span>
           <span><i class="lg soon"></i>Upcoming</span>
           <span><i class="lg hole"></i>Plot holes</span>
         </div>

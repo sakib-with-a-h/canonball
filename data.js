@@ -76,6 +76,7 @@
         divergeYear: num(u.divergeYear),
         causedBy: typeof u.causedBy === "string" && u.causedBy ? u.causedBy : null,
         closedBy: typeof u.closedBy === "string" && u.closedBy ? u.closedBy : null,
+        terminatedBy: typeof u.terminatedBy === "string" && u.terminatedBy ? u.terminatedBy : null,
         replaces: ids(u.replaces),
         color: HEX.test(u.color) ? u.color : "#ffb347",
         startYear: num(u.startYear),
@@ -146,6 +147,7 @@
         sets: ids(e.sets)
       };
       if (typeof e.leadsTo === "string" && e.leadsTo) ev.leadsTo = e.leadsTo;
+      if (typeof e.incursion === "string" && e.incursion) ev.incursion = e.incursion;
       const f = outcome(e.fail);
       if (f && (f.title || f.desc || f.kills.length || f.sets.length)) ev.fail = f;
       if (e.failBy && typeof e.failBy === "object") {
@@ -277,7 +279,7 @@
         if (u.startYear == null) warn(`Universe “${u.name}” has no start year. It will be guessed from its events.`, ref);
       }
       if (u.startYear != null && u.nowYear != null && u.nowYear < u.startYear) err(`Universe “${u.name}” ends (${u.nowYear}) before it starts (${u.startYear}).`, ref);
-      for (const k of ["causedBy", "closedBy"]) if (u[k] && !X.e.has(u[k])) warn(`Universe “${u.name}” is ${k === "causedBy" ? "created" : "closed"} by an event that doesn't exist (${u[k]}).`, ref);
+      for (const k of ["causedBy", "closedBy", "terminatedBy"]) if (u[k] && !X.e.has(u[k])) warn(`Universe “${u.name}” is ${k === "causedBy" ? "created" : k === "closedBy" ? "closed" : "destroyed"} by an event that doesn't exist (${u[k]}).`, ref);
       if (u.kind === "branch" && X.u.has(u.parent) && u.divergeYear != null) {
         const pr = X.range(u.parent);
         if (u.divergeYear < pr.start || u.divergeYear > pr.now) warn(`Branch “${u.name}” diverges in ${u.divergeYear}, outside its parent's years (${pr.start}–${pr.now}).`, ref);
@@ -324,6 +326,7 @@
       for (const n of e.needs) for (const f of Array.isArray(n) ? n : [n]) if (!flags.has(f)) warn(`Event “${e.title}” needs “${f}”, which no event ever sets.`, ref);
       for (const f of e.blockedBy) if (!flags.has(f)) warn(`Event “${e.title}” is blocked by “${f}”, which no event ever sets.`, ref);
       if (e.titleRef && !X.t.has(e.titleRef)) warn(`Event “${e.title}” links to a title that doesn't exist (${e.titleRef}).`, ref);
+      if (e.incursion && !X.u.has(e.incursion)) warn(`Event “${e.title}” is an incursion with a universe that doesn't exist (${e.incursion}).`, ref);
       if (e.leadsTo && !X.e.has(e.leadsTo)) warn(`Event “${e.title}” time-travels to an event that doesn't exist (${e.leadsTo}).`, ref);
       const r = X.range(e.universe);
       if (e.year < r.start || e.year > r.now) warn(`Event “${e.title}” (${e.year}) is outside its universe's years (${r.start}–${r.now}), so it won't be shown.`, ref);

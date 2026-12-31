@@ -295,7 +295,8 @@
    "summary": "Christine Palmer dies in Stephen Strange's car crash. He masters the mystic arts only to undo it, and his obsession destroys his universe.",
    "canon": "What If…? season 1, episode 4.",
    "plotHoles": [],
-   "group": "What If…?"
+   "group": "What If…?",
+   "terminatedBy": "wi4_collapse"
   },
   {
    "id": "wi_zombies",
@@ -476,7 +477,8 @@
    "plotHoles": [
     "Its calendar isn't given. It is placed near the incursions."
    ],
-   "group": "MCU"
+   "group": "MCU",
+   "terminatedBy": "e1127_war"
   },
   {
    "id": "raimi",
@@ -8551,7 +8553,8 @@
    "kills": [],
    "sets": [
     "cannons"
-   ]
+   ],
+   "incursion": "e10005"
   },
   {
    "id": "fx_claws",
@@ -8969,7 +8972,8 @@
    "kills": [
     "cyclops"
    ],
-   "sets": []
+   "sets": [],
+   "incursion": "e1127"
   },
   {
    "id": "x_logan",
@@ -9012,7 +9016,8 @@
    "kills": [],
    "sets": [
     "earth1127_destroyed"
-   ]
+   ],
+   "incursion": "e10005"
   },
   {
    "id": "r_bite",

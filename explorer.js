@@ -37,8 +37,8 @@
     st.trace = q.get("trace") || "";
     st.branches = q.get("branches") !== "0";
     st.ch = q.get("ch") || "";
-    const t = q.get("title"), c = q.get("char"), u = q.get("universe"), e = q.get("event"), n = q.get("nexus");
-    st.sel = t ? { type: "title", id: t } : c ? { type: "char", id: c } : u ? { type: "universe", id: u } : e ? { type: "event", id: e } : n ? { type: "nexus", id: n } : null;
+    const t = q.get("title"), c = q.get("char"), u = q.get("universe"), e = q.get("event"), n = q.get("nexus"), inc = q.get("incursion");
+    st.sel = t ? { type: "title", id: t } : c ? { type: "char", id: c } : u ? { type: "universe", id: u } : e ? { type: "event", id: e } : n ? { type: "nexus", id: n } : inc ? { type: "incursion", id: inc } : null;
   }
 
   function writeUrl() {
@@ -103,10 +103,11 @@
       if (!LINKS.has(eid)) LINKS.set(eid, new Set());
       LINKS.get(eid).add(uid);
     };
-    for (const u of doc.universes) (link(u.causedBy, u.id), link(u.closedBy, u.id));
+    for (const u of doc.universes) (link(u.causedBy, u.id), link(u.closedBy, u.id), link(u.terminatedBy, u.id));
     for (const e of doc.events) {
       const to = e.leadsTo && IX.e.get(e.leadsTo);
       if (to) (link(e.id, to.universe), link(to.id, e.universe));
+      if (e.incursion) link(e.id, e.incursion);
     }
     // channels: every universe, roots in group order, each followed by its branches
     CHANNELS = [];
@@ -353,6 +354,8 @@
     renderAxis();
     renderTraceBar();
     renderStat();
+    renderHead();
+    renderLog();
     $("mapEmpty").hidden = L.lanes.length > 0;
   }
 
@@ -370,9 +373,15 @@
   function renderLines() {
     const out = [];
     for (const ln of L.lanes) {
-      const c = ln.u.color;
+      const c = strandColor(ln.u);
       const sacred = ln.u.kind === "sacred";
       const has = ln.items.length > 0;
+      const dead = isDead(ln.u) && !ln.ghost;
+      if (sacred && !ln.ghost) {
+        // the red lines: stray too far from the Sacred Timeline and it's a Nexus event
+        for (const dy of [-30, 30]) out.push(`<path class="redline" d="M${ln.x0 - 20} ${ln.y + dy} H${ln.x1 + 40}"/>`);
+        out.push(`<text class="redline-lbl" x="${ln.x0 - 16}" y="${ln.y - 35}">RED LINE</text>`);
+      }
       const closed = !!ln.u.closedBy && !ln.ghost && IX.e.has(ln.u.closedBy);
       const cls = `line${sacred ? " sacred" : ""}${has ? "" : " stub"}${ln.ghost ? " ghost" : ""}${ln.parent ? " branch" : ""}`;
       let head = "";
@@ -386,12 +395,13 @@
         out.push(`<path class="${cls} soon" d="${head}${strand(ln, from, ln.x1, !head)}" stroke="${c}"/>`); // only upcoming titles
       } else {
         const end = Math.max(solidEnd, from + 30);
-        out.push(`<path class="${cls}" d="${head}${strand(ln, from, end, !head)}" stroke="${c}" ${sacred && !ln.ghost ? 'filter="url(#glow)"' : ""}/>`);
+        out.push(`<path class="${cls}" d="${head}${strand(ln, from, end, !head)}" stroke="${c}" ${ln.ghost ? "" : sacred ? 'filter="url(#glow)"' : 'filter="url(#glowSoft)"'}/>`);
         if (has && end < ln.x1 && !ln.ghost) out.push(`<path class="line soon" d="${strand(ln, end, ln.x1, true)}" stroke="${c}"/>`);
       }
       const ex = ln.x1, ey = wy(ln, ln.x1);
       if (ln.ghost) out.push(`<text class="stub-label" x="${ex + 10}" y="${ey + 4}" fill="${c}">CONTINUES ON CH ${chNum(ln.u.id)}</text>`);
-      else if (closed) out.push(`<g class="cap" transform="translate(${ex},${ey})"><path d="M-5 -5 L5 5 M5 -5 L-5 5" stroke="${c}"/><text x="12" y="4">BRANCH CLOSED</text></g>`);
+      else if (dead) out.push(`${debris(ln.u.id, ex, ey)}<g class="term" transform="translate(${ex + 14},${ey})"><rect x="0" y="-11" width="104" height="22" rx="2"/><text x="52" y="4">TERMINATED</text></g>`);
+      else if (closed) out.push(`${debris(ln.u.id, ex, ey)}<g class="cap" transform="translate(${ex},${ey})"><path d="M-5 -5 L5 5 M5 -5 L-5 5" stroke="${c}"/><text x="12" y="4">BRANCH CLOSED</text></g>`);
       else if (!has) out.push(`<circle class="stub-end" cx="${ex}" cy="${ey}" r="3.5" fill="${c}"/><text class="stub-label" x="${ex + 10}" y="${ey + 4}" fill="${c}">NO EVENTS ON RECORD YET</text>`);
     }
     $("gLines").innerHTML = out.join("");
@@ -430,7 +440,7 @@
       const to = IX.e.get(e.leadsTo);
       arc(at(e.id), at(to.id), `JUMP ${fmtYear(e.year)} → ${fmtYear(to.year)}`, "jump", "event:" + e.id, `${e.title} → ${to.title}`);
     }
-    $("gTravel").innerHTML = out.join("");
+    $("gTravel").innerHTML = out.join("") + incursionsSvg();
   }
 
   /** The comic-book starburst that marks a Nexus event: where a timeline branches. */
@@ -496,7 +506,7 @@
     const stepOf = new Map(traced.map((t, i) => [t.id, i + 1]));
     const out = [];
     for (const ln of L.lanes) {
-      const c = ln.u.color;
+      const c = strandColor(ln.u);
       ln.items.forEach((it, i) => {
         const p = L.pos.get(it.id);
         const up = i % 2 === 0;
@@ -899,6 +909,170 @@
     if (open) renderGuide();
   }
 
+  // ------------------------------------------------------------ the TVA-monitor look
+  /** Strands in monitor colours: a white Sacred Timeline, orange branches, pale amber realities. */
+  const strandColor = (u) => (u.kind === "sacred" ? "#f4f8ff" : u.parent && IX.u.has(u.parent) ? "#ff8a2a" : "#f0b070");
+  /** ":E10005" style codes, as on the incursion screens. */
+  const code = (u) => {
+    const m = /Earth-(\d+)/i.exec(u.designation || u.name);
+    return ":E" + (m ? m[1] : u.id.toUpperCase().slice(0, 6));
+  };
+  const evNo = (id) => {
+    const h = A.hashStr(id);
+    return `${String(46400000 + (h % 99991)).padStart(8, "0")}=${String(h % 997).padStart(3, "0")}`;
+  };
+  const isDead = (u) => !!(u && u.terminatedBy && IX.e.has(u.terminatedBy));
+
+  /** White flecks where a timeline has been pruned or destroyed. */
+  function debris(id, x, y) {
+    const rnd = A.rng(A.hashStr(id + ":debris"));
+    let d = "";
+    for (let i = 0; i < 16; i++) {
+      const px = x + 10 + rnd() * 150, py = y + (rnd() - 0.5) * 54;
+      const a = rnd() * Math.PI, l = 4 + rnd() * 10;
+      d += `M${px.toFixed(1)} ${py.toFixed(1)} l${(Math.cos(a) * l).toFixed(1)} ${(Math.sin(a) * l).toFixed(1)} `;
+    }
+    return `<path class="debris" d="${d}"/>`;
+  }
+
+  /** A jagged beam between two points, offset to one side. */
+  function jag(a, b, o) {
+    const n = 16, dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy) || 1, px = -dy / len, py = dx / len;
+    let d = `M${a.x.toFixed(1)} ${a.y.toFixed(1)}`;
+    for (let i = 1; i < n; i++) {
+      const t = i / n, s = (i % 2 ? 1 : -1) * o;
+      d += ` L${(a.x + dx * t + px * s).toFixed(1)} ${(a.y + dy * t + py * s).toFixed(1)}`;
+    }
+    return d + ` L${b.x.toFixed(1)} ${b.y.toFixed(1)}`;
+  }
+
+  /** Incursions: two Earths colliding, drawn as red beams between their lines. */
+  function incursionsSvg() {
+    const out = [];
+    const at = (id) => L.pos.get("ev:" + id);
+    for (const e of DOC.events) {
+      if (!e.incursion || !at(e.id)) continue;
+      const other = L.lanes.find((l) => l.u.id === e.incursion && !l.ghost);
+      if (!other) continue;
+      const back = DOC.events.find((x) => x.universe === e.incursion && x.incursion === e.universe && at(x.id));
+      if (back && back.id < e.id) continue; // draw each pair once
+      const a = at(e.id), b = back ? at(back.id) : { x: other.x1, y: wy(other, other.x1) };
+      const ua = IX.u.get(e.universe), ub = IX.u.get(e.incursion);
+      const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+      out.push(`<g class="incursion" data-inc="${esc(e.id)}" data-tip="${esc(`${code(ua)} × ${code(ub)}`)}">
+        <path class="arc-hit" d="M${a.x} ${a.y} L${b.x} ${b.y}"/>
+        <path class="beam" d="${jag(a, b, 6)}"/><path class="beam b2" d="${jag(a, b, -6)}"/>
+        <g class="inc-tag" transform="translate(${mx.toFixed(1)},${my.toFixed(1)})"><rect x="-66" y="-12" width="132" height="24" rx="3"/><text y="4">⚠ INCURSION</text></g>
+      </g>`);
+    }
+    return out.join("");
+  }
+
+  /** An original wireframe globe (no map data, just a seeded scatter). */
+  function globeSvg(seed) {
+    const r = 34, rot = (A.hashStr(seed) % 40) - 20;
+    const mer = [0.22, 0.55, 0.86].map((f) => `<ellipse rx="${(r * f).toFixed(1)}" ry="${r}"/>`).join("");
+    const par = [-0.62, -0.25, 0.15, 0.52].map((f) => {
+      const y = r * f, w = Math.sqrt(r * r - y * y);
+      return `<line x1="${(-w).toFixed(1)}" y1="${y.toFixed(1)}" x2="${w.toFixed(1)}" y2="${y.toFixed(1)}"/>`;
+    }).join("");
+    const rnd = A.rng(A.hashStr(seed));
+    let dots = "";
+    for (let i = 0; i < 46; i++) {
+      const a = rnd() * Math.PI * 2, d = Math.sqrt(rnd()) * r * 0.9;
+      dots += `<circle cx="${(Math.cos(a) * d).toFixed(1)}" cy="${(Math.sin(a) * d).toFixed(1)}" r="1.2"/>`;
+    }
+    return `<svg class="globe" viewBox="-40 -40 80 80" aria-hidden="true"><g transform="rotate(${rot})"><circle r="${r}"/>${mer}${par}<g class="land">${dots}</g></g></svg>`;
+  }
+
+  function incursionPanel(e) {
+    const ua = IX.u.get(e.universe), ub = IX.u.get(e.incursion);
+    const back = DOC.events.find((x) => x.universe === e.incursion && x.incursion === e.universe);
+    const dead = [ua, ub].filter(isDead);
+    return `<div class="alert-screen">
+        <div class="al-bar">!SYS ALERT!</div>
+        <div class="al-globes">
+          <button class="al-g" data-go="universe:${esc(ua.id)}">${globeSvg(ua.id)}<b>${esc(code(ua))}</b></button>
+          <svg class="al-beams" viewBox="0 0 60 40" aria-hidden="true"><path d="M0 9 L60 31 M0 31 L60 9 M0 15 L60 25 M0 25 L60 15"/></svg>
+          <button class="al-g" data-go="universe:${esc(ub.id)}">${globeSvg(ub.id)}<b>${esc(code(ub))}</b></button>
+        </div>
+        <div class="al-warn">WARNING · INCURSION</div>
+        ${dead.map((u) => `<div class="al-term">TERMINATED <span>${esc(code(u))}</span></div>`).join("")}
+      </div>
+      <h2 class="al-title">${esc(e.title)}</h2>
+      <div class="chips-wrap">${chipUni(ua.id)}${chipUni(ub.id)}</div>
+      ${e.desc ? `<p class="p-plot">${esc(e.desc)}</p>` : ""}
+      <section class="p-sec"><h4>Both sides</h4><ol class="p-list">${evRow(e)}${back ? evRow(back) : ""}</ol></section>
+      ${dead.length ? `<section class="p-sec"><h4>Destroyed</h4><ol class="p-list">${dead.map((u) => evRow(IX.e.get(u.terminatedBy))).join("")}</ol></section>` : ""}
+      ${actions([`<a class="btn primary" href="whatif/?universe=${encodeURIComponent(ua.id)}">⟲ What if…?</a>`, discussBtn("event:" + e.id, e.title)])}`;
+  }
+
+  // ------------------------------------------------------------ the monitor's header bar and event log
+  function renderHead() {
+    const pairs = new Set(DOC.events.filter((e) => e.incursion).map((e) => [e.universe, e.incursion].sort().join("|")));
+    const dead = DOC.universes.filter(isDead).length;
+    const lines = L.lanes.filter((l) => !l.ghost).length;
+    $("scrHead").innerHTML = `<span class="sh-logo">CANONBALL</span>
+      <nav class="sh-menu" aria-label="Monitor menu">
+        <button data-menu="guide">GUIDE</button><button data-menu="log" class="${logOpen ? "on" : ""}">LOG</button><button data-menu="order">${st.order === "story" ? "STORY" : "RELEASE"}</button><button data-menu="holes">HOLES</button><button data-menu="help">HELP</button>
+      </nav>
+      <span class="sh-stat">CH ${chNum(st.ch)} · ${lines} TIMELINE${lines === 1 ? "" : "S"} · ${L.forks.size} BRANCH POINT${L.forks.size === 1 ? "" : "S"} · <b>${pairs.size} INCURSION${pairs.size === 1 ? "" : "S"}</b> · ${dead} TERMINATED</span>`;
+  }
+
+  let logOpen = (() => {
+    try {
+      const v = localStorage.getItem("canonball_log");
+      if (v != null) return v === "1";
+    } catch {}
+    return window.innerWidth > 860 && window.innerHeight > 760;
+  })();
+  function toggleLog(open = !logOpen) {
+    logOpen = open;
+    try { localStorage.setItem("canonball_log", open ? "1" : "0"); } catch {}
+    renderLog();
+    renderHead();
+  }
+
+  /** The table under the picture: this channel's events, or every branch point, incursion and ending. */
+  function renderLog() {
+    const box = $("evlog");
+    $("stage").classList.toggle("log-open", logOpen);
+    box.hidden = !logOpen;
+    if (!logOpen) return;
+    let rows;
+    if (L.ch) {
+      rows = L.lanes.filter((l) => !l.ghost).flatMap((l) => l.items.filter((it) => it.e).map((it) => ({ kind: it.e.incursion ? "inc" : it.e.kills.length ? "kill" : "ev", e: it.e, y: it.e.year })));
+    } else {
+      rows = [...L.forks.keys()].map((id) => ({ kind: "nexus", u: IX.u.get(id), y: IX.u.get(id).divergeYear ?? 0 }));
+      const seen = new Set();
+      for (const e of DOC.events) {
+        if (!e.incursion) continue;
+        const k = [e.universe, e.incursion].sort().join("|");
+        if (seen.has(k)) continue;
+        seen.add(k);
+        rows.push({ kind: "inc", e, y: e.year });
+      }
+      for (const u of DOC.universes) if (isDead(u)) rows.push({ kind: "term", e: IX.e.get(u.terminatedBy), y: IX.e.get(u.terminatedBy).year });
+    }
+    rows.sort((a, b) => a.y - b.y);
+    const sel = st.sel || {};
+    const body = rows.map((r) => {
+      if (r.kind === "nexus") {
+        const u = r.u, p = IX.u.get(u.parent);
+        return `<button class="ev-row k-nexus${sel.type === "nexus" && sel.id === u.id ? " on" : ""}" data-go="nexus:${esc(u.id)}"><span>${evNo(u.id)}</span><span>${esc(u.divergeYear != null ? fmtYear(u.divergeYear) : "—")}</span><span>${esc(p ? code(p) : "")}</span><span>NEXUS · ${esc(u.name)}</span></button>`;
+      }
+      const e = r.e, u = IX.u.get(e.universe);
+      const go = r.kind === "inc" && !L.ch ? `incursion:${e.id}` : `event:${e.id}`;
+      const on = (sel.type === "event" || sel.type === "incursion") && sel.id === e.id;
+      const label = r.kind === "inc" && !L.ch ? `INCURSION · ${code(u)} × ${code(IX.u.get(e.incursion))}` : r.kind === "term" ? `TERMINATED · ${u.name}` : e.title;
+      return `<button class="ev-row k-${r.kind}${on ? " on" : ""}" data-go="${esc(go)}"><span>${evNo(e.id)}</span><span>${esc(e.outsideTime ? "∞" : (e.yearApprox ? "~" : "") + fmtYear(e.year))}</span><span>${esc(code(u))}</span><span>${esc(label)}</span></button>`;
+    });
+    box.innerHTML = `<div class="ev-head"><span>EVENT#</span><span>DATE</span><span>LOCATION</span><span>${L.ch ? "EVENT" : "BRANCH POINTS · INCURSIONS · ENDINGS"}</span></div>
+      <div class="ev-body">${body.join("") || `<div class="ev-none">NO EVENTS ON RECORD</div>`}</div>`;
+    const on = box.querySelector(".ev-row.on");
+    if (on) on.scrollIntoView({ block: "nearest" });
+  }
+
   // ------------------------------------------------------------ selection & detail panel
   function select(s, { center = false } = {}) {
     st.sel = s;
@@ -906,12 +1080,17 @@
     renderNodes();
     renderLabels();
     renderPanel();
+    renderLog();
     if (!s) return;
     if (center && s.type === "title") {
       ensureVisibleTitle(s.id);
       requestAnimationFrame(() => focusTitle(s.id));
     }
     if (center && s.type === "universe") focusLane(s.id);
+    if (center && s.type === "incursion") {
+      const p = L.pos.get("ev:" + s.id);
+      if (p) requestAnimationFrame(() => centerOn(p.x, p.y, Math.min(view.k, 0.7)));
+    }
     if (center && s.type === "nexus") {
       const f = L.forks.get(s.id);
       if (f) requestAnimationFrame(() => centerOn(f.x, f.y));
@@ -943,6 +1122,7 @@
     else if (s && s.type === "char" && IX.c.has(s.id)) html = charPanel(IX.c.get(s.id));
     else if (s && s.type === "event" && IX.e.has(s.id)) html = eventPanel(IX.e.get(s.id));
     else if (s && s.type === "nexus" && IX.u.has(s.id)) html = nexusPanel(IX.u.get(s.id));
+    else if (s && s.type === "incursion" && IX.e.has(s.id) && IX.e.get(s.id).incursion) html = incursionPanel(IX.e.get(s.id));
     panel.hidden = !html;
     $("stage").classList.toggle("has-panel", !!html);
     if (html) {
@@ -1027,6 +1207,7 @@
           <div class="p-kicker" style="color:${u.color}">${esc([u.group, u.designation].filter(Boolean).join(" · ").toUpperCase())}</div>
           <h2>${esc(u.name)}</h2>
           <div class="p-sub">${kind}</div>
+          ${isDead(u) ? `<button class="al-mini term" data-go="event:${esc(u.terminatedBy)}">TERMINATED · ${esc(IX.e.get(u.terminatedBy).title)}</button>` : ""}
         </div>
       </div>
       <dl class="p-facts">
@@ -1094,6 +1275,7 @@
       ${e.desc ? `<p class="p-plot">${esc(e.desc)}</p>` : ""}
       ${cast.length ? `<section class="p-sec"><h4>Who's there</h4><div class="chips-wrap">${cast.map((id) => personChip(id, IX.c.get(id)?.role || "hero")).join("")}</div></section>` : ""}
       ${e.kills.length ? `<section class="p-sec"><h4>Dies or disappears here</h4><div class="chips-wrap">${e.kills.map((id) => personChip(id, "villain")).join("")}</div></section>` : ""}
+      ${e.incursion && IX.u.has(e.incursion) ? `<button class="al-mini" data-go="incursion:${esc(e.id)}">⚠ INCURSION WITH ${esc(code(IX.u.get(e.incursion)))} · OPEN ALERT</button>` : ""}
       ${travelSec(e)}
       ${t ? `<section class="p-sec"><h4>Seen in</h4><ol class="p-list"><li><button data-go="title:${esc(t.id)}">${A.badgeSvg(t, uniColor(t.universe), "mini-badge")}<span>${esc(t.name)}</span><small>${esc(fmtDate(t.released))}</small></button></li></ol></section>` : ""}
       ${actions([
@@ -1295,6 +1477,19 @@
         tune(e.universe, { keepSel: true });
       }
       select({ type, id }, { center: true });
+    } else if (type === "incursion") {
+      const e = IX.e.get(id);
+      if (!e) return;
+      if (!L.pos.has("ev:" + id)) {
+        st.order = "story";
+        if (st.ch) tune("", { keepSel: true });
+        else {
+          st.group = "";
+          renderChips();
+          render();
+        }
+      }
+      select({ type, id }, { center: true });
     } else if (type === "nexus") {
       if (!L.forks.has(id)) {
         if (st.ch || st.order !== "story") {
@@ -1326,7 +1521,7 @@
   function showTip(node) {
     const tip = $("tip");
     clearTimeout(tipHide);
-    const key = node.dataset.ev || node.dataset.id || node.dataset.nexus || node.dataset.arc + node.dataset.tip;
+    const key = node.dataset.inc ? "inc:" + node.dataset.inc : node.dataset.ev || node.dataset.id || node.dataset.nexus || node.dataset.arc + node.dataset.tip;
     if (key === tipKey && tip.classList.contains("show")) return; // still on the same thing: leave it be
     tipKey = key;
     if (node.dataset.nexus) {
@@ -1336,6 +1531,11 @@
       if (!u) return;
       tip.innerHTML = `<div class="tip-nexus">NEXUS</div><div><b>${esc(u.name)}</b><small>Branches off ${esc(p ? p.name : "?")}${u.divergeYear != null ? " in " + esc(fmtYear(u.divergeYear)) : ""}</small>${cause ? `<small class="dim">Caused by: ${esc(cause.title)}</small>` : ""}</div>`;
       return placeTip(node);
+    }
+    if (node.dataset.inc) {
+      const e = IX.e.get(node.dataset.inc);
+      tip.innerHTML = `<div class="tip-inc">⚠</div><div><b>INCURSION ${esc(node.dataset.tip || "")}</b><small>${esc(e ? e.title : "")}</small><small class="dim">Click for the alert</small></div>`;
+      return placeTip(node, true);
     }
     if (node.dataset.arc) {
       tip.innerHTML = `<div class="tip-travel">⟲</div><div><b>Time travel</b><small>${esc(node.dataset.tip || "")}</small></div>`;
@@ -1401,7 +1601,7 @@
     });
     vp.addEventListener("pointermove", (e) => {
       if (!pointers.has(e.pointerId)) {
-        const n = e.target.closest && e.target.closest(".node, .nexus, .travel");
+        const n = e.target.closest && e.target.closest(".node, .nexus, .travel, .incursion");
         if (n) showTip(n);
         else hideTip();
         return;
@@ -1430,8 +1630,9 @@
       vp.classList.remove("panning");
       if (pointers.size < 2) pinch = null;
       if (drag && !drag.moved && e.type === "pointerup") {
-        const n = drag.target.closest && drag.target.closest(".node, .nexus, .travel");
-        if (n && n.dataset.nexus) select({ type: "nexus", id: n.dataset.nexus });
+        const n = drag.target.closest && drag.target.closest(".node, .nexus, .travel, .incursion");
+        if (n && n.dataset.inc) select({ type: "incursion", id: n.dataset.inc });
+        else if (n && n.dataset.nexus) select({ type: "nexus", id: n.dataset.nexus });
         else if (n && n.dataset.arc) go(n.dataset.arc);
         else if (n && n.dataset.ev) select({ type: "event", id: n.dataset.ev });
         else if (n) select({ type: "title", id: n.dataset.id });
@@ -1531,6 +1732,12 @@
         if (tn.closest(".guide") && window.innerWidth <= 860) toggleGuide(false);
         return;
       }
+      const menu = e.target.closest("[data-menu]")?.dataset.menu;
+      if (menu === "guide") return toggleGuide();
+      if (menu === "log") return toggleLog();
+      if (menu === "holes") return toggleHoles();
+      if (menu === "help") return $("btnFaq").click();
+      if (menu === "order") return document.querySelector(`.seg [data-order="${st.order === "story" ? "release" : "story"}"]`).click();
       const ca = e.target.closest("[data-ch-act]")?.dataset.chAct;
       if (ca === "guide") return toggleGuide();
       if (ca === "next") return stepChannel(1);
@@ -1694,7 +1901,7 @@
 
   function refreshAll() {
     if (st.sel) {
-      const ok = st.sel.type === "title" ? IX.t.has(st.sel.id) : st.sel.type === "char" ? IX.c.has(st.sel.id) : st.sel.type === "event" ? IX.e.has(st.sel.id) : st.sel.type === "nexus" ? IX.u.has(st.sel.id) && !!IX.u.get(st.sel.id).parent : IX.u.has(st.sel.id);
+      const ok = st.sel.type === "title" ? IX.t.has(st.sel.id) : st.sel.type === "char" ? IX.c.has(st.sel.id) : st.sel.type === "event" ? IX.e.has(st.sel.id) : st.sel.type === "incursion" ? IX.e.has(st.sel.id) : st.sel.type === "nexus" ? IX.u.has(st.sel.id) && !!IX.u.get(st.sel.id).parent : IX.u.has(st.sel.id);
       if (!ok) st.sel = null;
     }
     renderChips();
