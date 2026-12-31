@@ -12,7 +12,7 @@ window.CANONBALL_CONFIG = {
   // 3. Open https://giscus.app, enter your repo, pick a category (an "Announcements"-type
   //    category is best), and copy the four values it shows into the fields below.
   discussions: {
-    repo: "",       // e.g. "owner/canonball"
+    repo: "yourname/canonball",       // e.g. "owner/canonball"
     repoId: "",     // e.g. "R_kgDO…"
     category: "",   // e.g. "General"
     categoryId: "" // e.g. "DIC_kwDO…"
