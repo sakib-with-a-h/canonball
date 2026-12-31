@@ -28,7 +28,7 @@
   const CD_KEY = "canonball_countdown_dismissed";
 
   // ------------------------------------------------------------ state (mirrored in the URL)
-  const st = { order: "story", group: "", trace: "", sel: null, branches: true, ch: "" };
+  const st = { order: "story", group: "", trace: "", sel: null, branches: true, ch: "", stone: "", prep: "" };
 
   function readUrl() {
     const q = new URLSearchParams(location.search);
@@ -37,8 +37,10 @@
     st.trace = q.get("trace") || "";
     st.branches = q.get("branches") !== "0";
     st.ch = q.get("ch") || "";
+    st.stone = q.get("stone") || "";
     const t = q.get("title"), c = q.get("char"), u = q.get("universe"), e = q.get("event"), n = q.get("nexus"), inc = q.get("incursion");
     st.sel = t ? { type: "title", id: t } : c ? { type: "char", id: c } : u ? { type: "universe", id: u } : e ? { type: "event", id: e } : n ? { type: "nexus", id: n } : inc ? { type: "incursion", id: inc } : null;
+    if (!st.sel && st.stone) st.sel = st.stone === "all" ? { type: "stones", id: "all" } : { type: "stone", id: st.stone };
   }
 
   function writeUrl() {
@@ -48,6 +50,11 @@
     if (st.trace) q.set("trace", st.trace);
     if (!st.branches) q.set("branches", "0");
     if (st.ch) q.set("ch", st.ch);
+    if (st.stone) q.set("stone", st.stone);
+    if (st.sel && (st.sel.type === "stone" || st.sel.type === "stones")) {
+      const s = q.toString();
+      return history.replaceState(null, "", location.pathname + (s ? "?" + s : ""));
+    }
     if (st.sel) q.set(st.sel.type, st.sel.id);
     const s = q.toString();
     history.replaceState(null, "", location.pathname + (s ? "?" + s : ""));
@@ -310,7 +317,7 @@
   }
 
   /** Screen width taken by the lane-name column (just channel numbers on phones). */
-  const PHONE = matchMedia("(max-width: 640px)");
+  const PHONE = matchMedia("(max-width: 640px), (max-height: 520px)");
   const labelW = () => (PHONE.matches ? 50 : 252);
 
   /** The y of a lane's strand at x: flat where it starts, then a slow uneven wave. */
@@ -383,7 +390,8 @@
         out.push(`<text class="redline-lbl" x="${ln.x0 - 16}" y="${ln.y - 35}">RED LINE</text>`);
       }
       const closed = !!ln.u.closedBy && !ln.ghost && IX.e.has(ln.u.closedBy);
-      const cls = `line${sacred ? " sacred" : ""}${has ? "" : " stub"}${ln.ghost ? " ghost" : ""}${ln.parent ? " branch" : ""}`;
+      const risk = !ln.ghost && atRisk(ln.u);
+      const cls = `line${sacred ? " sacred" : ""}${has ? "" : " stub"}${ln.ghost ? " ghost" : ""}${ln.parent ? " branch" : ""}${risk ? " at-risk" : ""}`;
       let head = "";
       if (ln.parent && ln.sx != null) {
         const py = wy(ln.parent, ln.sx);
@@ -402,6 +410,8 @@
       if (ln.ghost) out.push(`<text class="stub-label" x="${ex + 10}" y="${ey + 4}" fill="${c}">CONTINUES ON CH ${chNum(ln.u.id)}</text>`);
       else if (dead) out.push(`${debris(ln.u.id, ex, ey)}<g class="term" transform="translate(${ex + 14},${ey})"><rect x="0" y="-11" width="104" height="22" rx="2"/><text x="52" y="4">TERMINATED</text></g>`);
       else if (closed) out.push(`${debris(ln.u.id, ex, ey)}<g class="cap" transform="translate(${ex},${ey})"><path d="M-5 -5 L5 5 M5 -5 L-5 5" stroke="${c}"/><text x="12" y="4">BRANCH CLOSED</text></g>`);
+      else if (risk) out.push(`<g class="risk" transform="translate(${ex + 14},${ey})"><rect x="0" y="-10" width="112" height="20" rx="2"/><text x="56" y="4">⚠ COLLAPSING</text></g>`);
+      else if (sacred && !ln.ghost && ALERT()) out.push(`<g class="risk holding" transform="translate(${ex + 14},${ey})"><rect x="0" y="-10" width="140" height="20" rx="2"/><text x="70" y="4">HOLDING · FOR NOW</text></g>`);
       else if (!has) out.push(`<circle class="stub-end" cx="${ex}" cy="${ey}" r="3.5" fill="${c}"/><text class="stub-label" x="${ex + 10}" y="${ey + 4}" fill="${c}">NO EVENTS ON RECORD YET</text>`);
     }
     $("gLines").innerHTML = out.join("");
@@ -501,8 +511,9 @@
   }
 
   function renderNodes() {
-    const tr = traceSet();
-    const traced = tr ? L.order.filter((t) => tr.has(t.id)) : [];
+    const sset = !st.trace ? stoneSet() || prepSet() : null;
+    const tr = traceSet() || sset;
+    const traced = tr && !sset ? L.order.filter((t) => tr.has(t.id)) : [];
     const stepOf = new Map(traced.map((t, i) => [t.id, i + 1]));
     const out = [];
     for (const ln of L.lanes) {
@@ -513,7 +524,7 @@
         if (it.e) {
           const e = it.e;
           const sel = st.sel && st.sel.type === "event" && st.sel.id === e.id;
-          const dim = tr && !e.cast.some((id) => ROOT.get(id) === st.trace);
+          const dim = sset ? !sset.has("ev:" + e.id) : tr && !e.cast.some((id) => ROOT.get(id) === st.trace);
           const when = e.outsideTime ? "outside time" : (e.yearApprox ? "c. " : "") + fmtYear(e.year);
           out.push(`<g class="node ev${sel ? " sel" : ""}${dim ? " dim" : ""}${ln.ghost ? " ghosted" : ""}${e.kills.length ? " deadly" : ""}" data-ev="${esc(e.id)}" transform="translate(${p.x},${p.y})" style="--c:${c}">
             <circle class="hit" r="16"/>
@@ -543,6 +554,7 @@
     $("gTrace").innerHTML = "";
     renderNexus();
     $("map").classList.toggle("tracing", !!tr);
+    renderStones();
   }
 
   // ------------------------------------------------------------ camera
@@ -659,7 +671,7 @@
       const sel = ln.tuned || (st.sel && st.sel.type === "universe" && st.sel.id === ln.u.id);
       const name = ln.ghost ? `↑ came from ${ln.u.name}` : (ln.depth && !(L.ch && ln.tuned) ? "↳ " : "") + ln.u.name;
       out.push(`<button class="lane-label${ln.depth && !ln.tuned ? " child" : ""}${sel ? " sel" : ""}${ln.ghost ? " ghost" : ""}${dense ? " tiny" : ""}" data-tune="${esc(ln.u.id)}" style="transform:translateY(${(y - 13).toFixed(1)}px);--c:${ln.u.color}" title="${esc(ln.tuned ? ln.u.name : "Tune to channel " + chNum(ln.u.id) + ": " + ln.u.name)}">
-        <i></i><span class="ln-ch">${chNum(ln.u.id)}</span><span class="ln-name">${esc(name)}</span><span class="ln-n">${L.ch ? ln.items.length || "—" : n || "—"}</span></button>`);
+        <i></i><span class="ln-ch">${!ln.ghost && atRisk(ln.u) ? '<b class="ln-warn">⚠</b>' : ""}${chNum(ln.u.id)}</span><span class="ln-name">${esc(name)}</span><span class="ln-n">${L.ch ? ln.items.length || "—" : n || "—"}</span></button>`);
     }
     box.innerHTML = out.join("");
   }
@@ -833,10 +845,10 @@
   }
 
   let osdTimer = 0;
-  function showOsd() {
+  function showOsd(big, small) {
     const u = st.ch ? IX.u.get(st.ch) : null;
     const osd = $("osd");
-    osd.innerHTML = `<b>CH ${chNum(st.ch)}</b><span>${esc(u ? u.name : "THE MULTIVERSE · ALL CHANNELS")}</span>`;
+    osd.innerHTML = big ? `<b class="osd-msg">${esc(big)}</b><span>${esc(small || "")}</span>` : `<b>CH ${chNum(st.ch)}</b><span>${esc(u ? u.name : "THE MULTIVERSE · ALL CHANNELS")}</span>`;
     osd.classList.remove("show");
     void osd.offsetWidth;
     osd.classList.add("show");
@@ -921,6 +933,11 @@
     const h = A.hashStr(id);
     return `${String(46400000 + (h % 99991)).padStart(8, "0")}=${String(h % 997).padStart(3, "0")}`;
   };
+  /** A TVA-style time stamp for a log row (made up from the id, like the event numbers). */
+  const evTime = (id) => {
+    const h = Math.abs(A.hashStr(id + "@")) >>> 0;
+    return [h % 24, Math.floor(h / 32) % 60, Math.floor(h / 2048) % 60].map((n) => String(n).padStart(2, "0")).join(":");
+  };
   const isDead = (u) => !!(u && u.terminatedBy && IX.e.has(u.terminatedBy));
 
   /** White flecks where a timeline has been pruned or destroyed. */
@@ -961,28 +978,107 @@
       const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
       out.push(`<g class="incursion" data-inc="${esc(e.id)}" data-tip="${esc(`${code(ua)} × ${code(ub)}`)}">
         <path class="arc-hit" d="M${a.x} ${a.y} L${b.x} ${b.y}"/>
+        <path class="inc-glow" d="M${a.x} ${a.y} L${b.x} ${b.y}"/>
         <path class="beam" d="${jag(a, b, 6)}"/><path class="beam b2" d="${jag(a, b, -6)}"/>
-        <g class="inc-tag" transform="translate(${mx.toFixed(1)},${my.toFixed(1)})"><rect x="-66" y="-12" width="132" height="24" rx="3"/><text y="4">⚠ INCURSION</text></g>
+        <circle class="inc-earth" cx="${a.x}" cy="${a.y}" r="7"/><circle class="inc-earth e2" cx="${b.x}" cy="${b.y}" r="7"/>
+        <g transform="translate(${mx.toFixed(1)},${my.toFixed(1)})"><circle class="shock" r="12"/><circle class="shock s2" r="12"/>
+          <g class="inc-tag"><rect x="-66" y="-12" width="132" height="24" rx="3"/><text y="4">⚠ INCURSION</text></g></g>
       </g>`);
     }
     return out.join("");
   }
 
-  /** An original wireframe globe (no map data, just a seeded scatter). */
-  function globeSvg(seed) {
-    const r = 34, rot = (A.hashStr(seed) % 40) - 20;
-    const mer = [0.22, 0.55, 0.86].map((f) => `<ellipse rx="${(r * f).toFixed(1)}" ry="${r}"/>`).join("");
-    const par = [-0.62, -0.25, 0.15, 0.52].map((f) => {
-      const y = r * f, w = Math.sqrt(r * r - y * y);
-      return `<line x1="${(-w).toFixed(1)}" y1="${y.toFixed(1)}" x2="${w.toFixed(1)}" y2="${y.toFixed(1)}"/>`;
-    }).join("");
-    const rnd = A.rng(A.hashStr(seed));
-    let dots = "";
-    for (let i = 0; i < 46; i++) {
-      const a = rnd() * Math.PI * 2, d = Math.sqrt(rnd()) * r * 0.9;
-      dots += `<circle cx="${(Math.cos(a) * d).toFixed(1)}" cy="${(Math.sin(a) * d).toFixed(1)}" r="1.2"/>`;
-    }
-    return `<svg class="globe" viewBox="-40 -40 80 80" aria-hidden="true"><g transform="rotate(${rot})"><circle r="${r}"/>${mer}${par}<g class="land">${dots}</g></g></svg>`;
+  /** Two Earths fire on each other; any Earth the data says was destroyed breaks apart. A 6s loop, all original drawing. */
+  function collideSvg(ua, ub) {
+    const R = 32, Y = 92, W = 340;
+    const ea = { u: ua, x: 60, y: Y, dir: 1, doomed: isDead(ua) };
+    const eb = { u: ub, x: W - 60, y: Y, dir: -1, doomed: isDead(ub) };
+    const css = [];
+    const f = (n) => n.toFixed(1);
+    const pct = (n) => n.toFixed(2) + "%";
+
+    // one missile: launch from one Earth, arc over, hit the other; even speed so the trail keeps up
+    let missiles = "", booms = "", n = 0;
+    const salvo = (from, to, launches, high) => {
+      launches.forEach((t0, i) => {
+        const la = (-62 + i * 22) * (Math.PI / 180), ta = (-58 + i * 20) * (Math.PI / 180);
+        const p0 = { x: from.x + from.dir * Math.cos(la) * R, y: from.y + Math.sin(la) * R };
+        const p1 = { x: to.x + to.dir * Math.cos(ta) * R, y: to.y + Math.sin(ta) * R };
+        const c = { x: (p0.x + p1.x) / 2 + from.dir * (i - 1) * 8, y: Math.min(p0.y, p1.y) - high - i * 10 };
+        const at = (t) => ({ x: (1 - t) ** 2 * p0.x + 2 * (1 - t) * t * c.x + t * t * p1.x, y: (1 - t) ** 2 * p0.y + 2 * (1 - t) * t * c.y + t * t * p1.y });
+        const pts = [];
+        let len = 0, prev = at(0);
+        for (let k = 0; k <= 80; k++) { const p = at(k / 80); len += Math.hypot(p.x - prev.x, p.y - prev.y); pts.push({ ...p, len }); prev = p; }
+        const t1 = t0 + 24, id = "cbm" + n++;
+        const frames = [`0%,${pct(t0 - 0.01)}{opacity:0;transform:translate(${f(p0.x)}px,${f(p0.y)}px)}`];
+        for (let s = 0; s <= 10; s++) {
+          const want = (s / 10) * len;
+          const k = Math.max(1, pts.findIndex((p) => p.len >= want));
+          const a = pts[k - 1], b = pts[Math.min(k, pts.length - 1)];
+          const ang = Math.atan2(b.y - a.y, b.x - a.x) * (180 / Math.PI);
+          frames.push(`${pct(t0 + (s / 10) * (t1 - t0))}{opacity:1;transform:translate(${f(b.x)}px,${f(b.y)}px) rotate(${f(ang)}deg)}`);
+        }
+        frames.push(`${pct(t1 + 0.01)},100%{opacity:0;transform:translate(${f(p1.x)}px,${f(p1.y)}px)}`);
+        css.push(`@keyframes ${id}{${frames.join("")}}`);
+        css.push(`@keyframes ${id}t{0%,${pct(t0)}{stroke-dashoffset:100;opacity:0}${pct(t0 + 0.01)}{opacity:.85}${pct(t1)}{stroke-dashoffset:0;opacity:.85}${pct(Math.min(t1 + 14, 99))},100%{stroke-dashoffset:0;opacity:0}}`);
+        css.push(`@keyframes ${id}b{0%,${pct(t1 - 0.01)}{opacity:0;transform:scale(.1)}${pct(t1 + 0.5)}{opacity:1;transform:scale(1)}${pct(t1 + 7)},100%{opacity:0;transform:scale(2.2)}}`);
+        missiles += `<path class="cb-trail" pathLength="100" d="M${f(p0.x)} ${f(p0.y)} Q${f(c.x)} ${f(c.y)} ${f(p1.x)} ${f(p1.y)}" style="animation-name:${id}t"/>
+          <g class="cb-missile" style="animation-name:${id}"><path class="cb-flame" d="M-6 0 L-13 -2.4 L-11 0 L-13 2.4 Z"/><path class="cb-body" d="M-6 -1.6 L4 -1.6 L7.5 0 L4 1.6 L-6 1.6 Z"/></g>`;
+        booms += `<g transform="translate(${f(p1.x)},${f(p1.y)})"><g class="cb-boom" style="animation-name:${id}b"><circle r="9"/><circle class="core" r="4.5"/></g></g>`;
+      });
+    };
+    salvo(ea, eb, [7, 12, 17], 34);
+    salvo(eb, ea, [9, 14, 19], 18);
+
+    // the Earths: each drawn twice, clipped into a left and right half along a jagged crack, so it can split
+    const jag = [[0, -R - 3], [4, -R * 0.6], [-3, -R * 0.25], [5, 0], [-4, R * 0.3], [3, R * 0.65], [0, R + 3]];
+    const halfL = `M${-R - 4} ${-R - 4} ${jag.map(([x, y]) => `L${x} ${y}`).join(" ")} L${-R - 4} ${R + 4} Z`;
+    const halfR = `M${R + 4} ${-R - 4} ${jag.map(([x, y]) => `L${x} ${y}`).join(" ")} L${R + 4} ${R + 4} Z`;
+    const earth = (e, key) => {
+      const rnd = A.rng(A.hashStr(e.u.id));
+      const P = R * 2;
+      let land = "";
+      for (let i = 0; i < 30; i++) {
+        const x = rnd() * P, y = (rnd() * 2 - 1) * R * 0.85, w = 3 + rnd() * 8, h = 2 + rnd() * 4.5;
+        for (const off of [-P, 0]) land += `<ellipse cx="${f(x + off)}" cy="${f(y)}" rx="${f(w)}" ry="${f(h)}"/>`;
+      }
+      const grid = [0.3, 0.68].map((k) => `<ellipse rx="${f(R * k)}" ry="${R}"/>`).join("") + [-0.5, 0, 0.5].map((k) => { const y = R * k, w = Math.sqrt(R * R - y * y); return `<line x1="${f(-w)}" y1="${f(y)}" x2="${f(w)}" y2="${f(y)}"/>`; }).join("");
+      const crack = `M0 ${-R} L4 ${-R * 0.6} L-3 ${-R * 0.25} L5 0 L-4 ${R * 0.3} L3 ${R * 0.65} L0 ${R} M5 0 L${R * 0.6} -6 M-3 ${-R * 0.25} L${-R * 0.55} ${-R * 0.45} M-4 ${R * 0.3} L${-R * 0.6} ${R * 0.5}`;
+      const body = `<circle class="cb-sea" r="${R}"/><g clip-path="url(#cbDisc)"><g class="cb-land${e.dir < 0 ? " rev" : ""}">${land}</g></g><g class="cb-grid">${grid}</g><circle class="cb-shade" r="${R}"/><circle class="cb-heat" r="${R}"/><circle class="cb-rim" r="${R}"/>`;
+      if (!e.doomed) return `<g class="cb-earth safe" transform="translate(${e.x},${e.y})"><g class="cb-shake">${body}</g></g>`;
+      const rnd2 = A.rng(A.hashStr(e.u.id + "!"));
+      let chunks = "";
+      for (let i = 0; i < 16; i++) {
+        const a = rnd2() * Math.PI * 2, d = 40 + rnd2() * 60, s = 2 + rnd2() * 4;
+        chunks += `<path class="cb-chunk" d="M0 ${-s} L${s} 0 L${s * 0.3} ${s} L${-s} ${s * 0.4} Z" style="--dx:${f(Math.cos(a) * d)}px;--dy:${f(Math.sin(a) * d * 0.8)}px;--r:${Math.round(rnd2() * 540 - 270)}deg"/>`;
+      }
+      return `<g class="cb-earth doomed" transform="translate(${e.x},${e.y})"><g class="cb-shake">
+          <circle class="cb-core" r="${R * 0.55}"/>
+          <g class="cb-half l"><g clip-path="url(#cbL${key})">${body}</g></g>
+          <g class="cb-half r"><g clip-path="url(#cbR${key})">${body}</g></g>
+          <path class="cb-crack" pathLength="100" d="${crack}"/>
+          <circle class="cb-blast" r="${R * 0.7}"/>
+          <circle class="cb-ring" r="${R * 0.8}"/><circle class="cb-ring r2" r="${R * 0.8}"/>
+          ${chunks}
+        </g></g>`;
+    };
+    const doomed = [ea, eb].filter((e) => e.doomed);
+    const verdict = doomed.length ? doomed.map((e) => `${code(e.u)} DESTROYED`).join(" · ") : "BOTH EARTHS HIT · STILL STANDING";
+    return `<svg class="collide" viewBox="0 0 ${W} 150" aria-hidden="true">
+        <defs>
+          <clipPath id="cbDisc"><circle r="${R}"/></clipPath>
+          <clipPath id="cbLa"><path d="${halfL}"/></clipPath><clipPath id="cbRa"><path d="${halfR}"/></clipPath>
+          <clipPath id="cbLb"><path d="${halfL}"/></clipPath><clipPath id="cbRb"><path d="${halfR}"/></clipPath>
+          <radialGradient id="cbShade" cx="35%" cy="35%" r="70%"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="0.75" stop-color="#000" stop-opacity="0.25"/><stop offset="1" stop-color="#000" stop-opacity="0.75"/></radialGradient>
+          <radialGradient id="cbCore"><stop offset="0" stop-color="#fff6d8"/><stop offset="0.4" stop-color="#ffb02e"/><stop offset="1" stop-color="#ff3b1f" stop-opacity="0"/></radialGradient>
+          <style>${css.join("")}</style>
+        </defs>
+        <g class="cb-scene">
+          ${earth(ea, "a")}${earth(eb, "b")}
+          ${missiles}${booms}
+          <text class="cb-verdict${doomed.length ? "" : " ok"}" x="${W / 2}" y="144">⚠ ${esc(verdict)}</text>
+        </g>
+      </svg>`;
   }
 
   function incursionPanel(e) {
@@ -991,10 +1087,10 @@
     const dead = [ua, ub].filter(isDead);
     return `<div class="alert-screen">
         <div class="al-bar">!SYS ALERT!</div>
-        <div class="al-globes">
-          <button class="al-g" data-go="universe:${esc(ua.id)}">${globeSvg(ua.id)}<b>${esc(code(ua))}</b></button>
-          <svg class="al-beams" viewBox="0 0 60 40" aria-hidden="true"><path d="M0 9 L60 31 M0 31 L60 9 M0 15 L60 25 M0 25 L60 15"/></svg>
-          <button class="al-g" data-go="universe:${esc(ub.id)}">${globeSvg(ub.id)}<b>${esc(code(ub))}</b></button>
+        ${collideSvg(ua, ub)}
+        <div class="al-codes">
+          <button class="al-g" data-go="universe:${esc(ua.id)}"><b>${esc(code(ua))}</b></button>
+          <button class="al-g" data-go="universe:${esc(ub.id)}"><b>${esc(code(ub))}</b></button>
         </div>
         <div class="al-warn">WARNING · INCURSION</div>
         ${dead.map((u) => `<div class="al-term">TERMINATED <span>${esc(code(u))}</span></div>`).join("")}
@@ -1014,21 +1110,21 @@
     const lines = L.lanes.filter((l) => !l.ghost).length;
     $("scrHead").innerHTML = `<span class="sh-logo">CANONBALL</span>
       <nav class="sh-menu" aria-label="Monitor menu">
-        <button data-menu="guide">GUIDE</button><button data-menu="log" class="${logOpen ? "on" : ""}">LOG</button><button data-menu="order">${st.order === "story" ? "STORY" : "RELEASE"}</button><button data-menu="holes">HOLES</button><button data-menu="help">HELP</button>
+        <button data-menu="guide">GUIDE</button><button data-menu="log" class="${logOpen ? "on" : ""}">LOG</button><button data-menu="order">${st.order === "story" ? "STORY" : "RELEASE"}</button><button data-menu="stones" class="${st.stone ? "on" : ""}">STONES</button><button data-menu="deaths" class="${st.sel && st.sel.type === "deaths" ? "on" : ""}">DEATHS</button><button data-menu="holes">HOLES</button><button data-menu="share" title="Save what's on screen as an image">SHARE</button><button data-menu="help">HELP</button>
       </nav>
       <span class="sh-stat">CH ${chNum(st.ch)} · ${lines} TIMELINE${lines === 1 ? "" : "S"} · ${L.forks.size} BRANCH POINT${L.forks.size === 1 ? "" : "S"} · <b>${pairs.size} INCURSION${pairs.size === 1 ? "" : "S"}</b> · ${dead} TERMINATED</span>`;
   }
 
   let logOpen = (() => {
     try {
-      const v = localStorage.getItem("canonball_log");
+      const v = localStorage.getItem("canonball_log2");
       if (v != null) return v === "1";
     } catch {}
-    return window.innerWidth > 860 && window.innerHeight > 760;
+    return window.innerHeight > 560;
   })();
   function toggleLog(open = !logOpen) {
     logOpen = open;
-    try { localStorage.setItem("canonball_log", open ? "1" : "0"); } catch {}
+    try { localStorage.setItem("canonball_log2", open ? "1" : "0"); } catch {}
     renderLog();
     renderHead();
   }
@@ -1040,6 +1136,16 @@
     box.hidden = !logOpen;
     if (!logOpen) return;
     let rows;
+    if (st.stone) {
+      const list = stonesOn().flatMap((a) => a.path.map((p, i) => ({ a, p, i })));
+      list.sort((x, y) => x.p.year - y.p.year);
+      box.innerHTML = `<div class="ev-head"><span>EVENT#</span><span>DATE</span><span class="ev-t">TIME</span><span>LOCATION</span><span>${st.stone === "all" ? "THE INFINITY STONES" : esc(stonesOn()[0].name.toUpperCase())} · CHAIN OF CUSTODY</span></div>
+        <div class="ev-body">${list.map(({ a, p, i }) => {
+          const go = p.event ? `event:${p.event}` : p.titleRef ? `title:${p.titleRef}` : "";
+          return `<button class="ev-row k-stone st-${p.status}" ${go ? `data-go="${esc(go)}"` : ""} style="--g:${a.color}"><span>${evNo(a.id + i)}</span><span>${esc(stoneWhen(p))}</span><span class="ev-t">${evTime(a.id + i)}</span><span>${esc(p.place)}</span><span><i class="ev-gem"></i>${st.stone === "all" ? esc(a.name) + " · " : ""}${esc(p.who)}${STATUS_LABEL[p.status] ? " · " + STATUS_LABEL[p.status] : ""}</span></button>`;
+        }).join("")}</div>`;
+      return;
+    }
     if (L.ch) {
       rows = L.lanes.filter((l) => !l.ghost).flatMap((l) => l.items.filter((it) => it.e).map((it) => ({ kind: it.e.incursion ? "inc" : it.e.kills.length ? "kill" : "ev", e: it.e, y: it.e.year })));
     } else {
@@ -1059,22 +1165,526 @@
     const body = rows.map((r) => {
       if (r.kind === "nexus") {
         const u = r.u, p = IX.u.get(u.parent);
-        return `<button class="ev-row k-nexus${sel.type === "nexus" && sel.id === u.id ? " on" : ""}" data-go="nexus:${esc(u.id)}"><span>${evNo(u.id)}</span><span>${esc(u.divergeYear != null ? fmtYear(u.divergeYear) : "—")}</span><span>${esc(p ? code(p) : "")}</span><span>NEXUS · ${esc(u.name)}</span></button>`;
+        return `<button class="ev-row k-nexus${sel.type === "nexus" && sel.id === u.id ? " on" : ""}" data-go="nexus:${esc(u.id)}"><span>${evNo(u.id)}</span><span>${esc(u.divergeYear != null ? fmtYear(u.divergeYear) : "—")}</span><span class="ev-t">${evTime(u.id)}</span><span>${esc(p ? code(p) : "")}</span><span>NEXUS · ${esc(u.name)}</span></button>`;
       }
       const e = r.e, u = IX.u.get(e.universe);
       const go = r.kind === "inc" && !L.ch ? `incursion:${e.id}` : `event:${e.id}`;
       const on = (sel.type === "event" || sel.type === "incursion") && sel.id === e.id;
       const label = r.kind === "inc" && !L.ch ? `INCURSION · ${code(u)} × ${code(IX.u.get(e.incursion))}` : r.kind === "term" ? `TERMINATED · ${u.name}` : e.title;
-      return `<button class="ev-row k-${r.kind}${on ? " on" : ""}" data-go="${esc(go)}"><span>${evNo(e.id)}</span><span>${esc(e.outsideTime ? "∞" : (e.yearApprox ? "~" : "") + fmtYear(e.year))}</span><span>${esc(code(u))}</span><span>${esc(label)}</span></button>`;
+      return `<button class="ev-row k-${r.kind}${on ? " on" : ""}" data-go="${esc(go)}"><span>${evNo(e.id)}</span><span>${esc(e.outsideTime ? "∞" : (e.yearApprox ? "~" : "") + fmtYear(e.year))}</span><span class="ev-t">${evTime(e.id)}</span><span>${esc(code(u))}</span><span>${esc(label)}</span></button>`;
     });
-    box.innerHTML = `<div class="ev-head"><span>EVENT#</span><span>DATE</span><span>LOCATION</span><span>${L.ch ? "EVENT" : "BRANCH POINTS · INCURSIONS · ENDINGS"}</span></div>
+    box.innerHTML = `<div class="ev-head"><span>EVENT#</span><span>DATE</span><span class="ev-t">TIME</span><span>LOCATION</span><span>${L.ch ? "EVENT" : "BRANCH POINTS · INCURSIONS · ENDINGS"}</span></div>
       <div class="ev-body">${body.join("") || `<div class="ev-none">NO EVENTS ON RECORD</div>`}</div>`;
     const on = box.querySelector(".ev-row.on");
     if (on) on.scrollIntoView({ block: "nearest" });
   }
 
+  // ------------------------------------------------------------ the multiverse is collapsing
+  const ALERT = () => DOC.meta.alert;
+  /** Branches that could still be lost: alive, not closed, not the Sacred Timeline. */
+  const atRisk = (u) => !!ALERT() && u.kind !== "sacred" && !isDead(u) && !(u.closedBy && IX.e.has(u.closedBy));
+
+  function collapseStats() {
+    const pairs = new Set();
+    for (const e of DOC.events) if (e.incursion) pairs.add([e.universe, e.incursion].sort().join("|"));
+    const lost = DOC.universes.filter(isDead);
+    const risk = DOC.universes.filter(atRisk);
+    const sw = ALERT()?.until && IX.t.get(ALERT().until);
+    const days = sw && isSoon(sw) ? daysUntil(sw.released) : null;
+    return { inc: pairs.size, lost, risk, sw, days };
+  }
+
+  // the full banner, unless the window is too short for it (or you shrank it)
+  let alertMin = (() => { try { const v = localStorage.getItem("canonball_alert_min"); if (v != null) return v === "1"; } catch {} return window.innerHeight < 700; })();
+
+  function renderCollapse() {
+    const box = $("collapse");
+    const a = ALERT();
+    $("stage").classList.toggle("alerting", !!a);
+    document.querySelector(".screen")?.classList.toggle("alerting", !!a);
+    if (!a) {
+      box.hidden = true;
+      $("screen").style.setProperty("--alert-h", "0px");
+      return;
+    }
+    const s = collapseStats();
+    const tick = [
+      ...DOC.events.filter((e) => e.incursion && e.id < (DOC.events.find((x) => x.universe === e.incursion && x.incursion === e.universe)?.id || "~")).map((e) => `INCURSION ${code(IX.u.get(e.universe))} × ${code(IX.u.get(e.incursion))}`),
+      ...s.lost.map((u) => `EARTH LOST: ${u.name.toUpperCase()}`),
+      `${s.risk.length} TIMELINES FLAGGED FOR COLLAPSE`,
+      "SACRED TIMELINE HOLDING · FOR NOW",
+      ...s.risk.slice(0, 12).map((u) => `${code(u)} UNSTABLE`),
+      s.days != null ? `T-MINUS ${s.days} DAYS TO SECRET WARS` : "",
+      "DESTINATION: BATTLEWORLD?"
+    ].filter(Boolean);
+    const track = tick.map((t) => `<span>⚠ ${esc(t)}</span>`).join("");
+    box.hidden = false;
+    box.classList.toggle("min", alertMin);
+    box.innerHTML = `<div class="cl-stripe"></div>
+      <div class="cl-main">
+        <button class="cl-open" data-go="collapse:all" title="What's happening?">
+          <b class="cl-flash">⚠ WARNING</b>
+          <span class="cl-text"><strong>${esc(a.title)}</strong><span>${esc(a.text)}</span></span>
+        </button>
+        <div class="cl-stats">
+          <span><b>${s.inc}</b>INCURSIONS</span>
+          <span><b>${s.lost.length}</b>EARTHS LOST</span>
+          <span><b>${s.risk.length}</b>AT RISK</span>
+          ${s.days != null ? `<span class="cl-days"><b>${s.days}</b>DAYS TO SECRET WARS</span>` : ""}
+        </div>
+        <button class="cl-min" data-alert-min title="${alertMin ? "Expand the warning" : "Shrink the warning"}">${alertMin ? "▾" : "▴"}</button>
+      </div>
+      <div class="cl-ticker"><div class="cl-track">${track}${track}</div></div>
+      <div class="cl-stripe"></div>`;
+    requestAnimationFrame(() => $("screen").style.setProperty("--alert-h", box.offsetHeight + "px"));
+  }
+
+  /** Once a session: the whole screen flashes the alert before settling. */
+  function alertFlash() {
+    const a = ALERT();
+    if (!a) return;
+    try {
+      if (sessionStorage.getItem("canonball_flash")) return;
+      sessionStorage.setItem("canonball_flash", "1");
+    } catch {}
+    const s = collapseStats();
+    const f = $("alertFlash");
+    f.innerHTML = `<div class="af-box"><div class="af-siren">⚠</div><b>${esc(a.title)}</b><span>${s.inc} INCURSIONS · ${s.lost.length} EARTHS LOST · ${s.risk.length} TIMELINES AT RISK</span><small>TAP ANYWHERE TO CONTINUE</small></div>`;
+    f.hidden = false;
+    const done = () => {
+      f.classList.add("out");
+      setTimeout(() => (f.hidden = true), 500);
+    };
+    f.onclick = done;
+    setTimeout(done, 3800);
+  }
+
+  function collapsePanel() {
+    const a = ALERT();
+    const s = collapseStats();
+    const incs = DOC.events.filter((e) => e.incursion);
+    const seen = new Set();
+    const incRows = incs.filter((e) => { const k = [e.universe, e.incursion].sort().join("|"); if (seen.has(k)) return false; seen.add(k); return true; });
+    return `<div class="p-head uni" style="--c:#ff3b1f">
+        <div class="crest cl-crest">⚠</div>
+        <div class="p-head-text"><div class="p-kicker" style="color:#ff6b6b">TVA SYSTEM ALERT · ALL CHANNELS</div><h2>${esc(a.title.toLowerCase().replace(/^./, (c) => c.toUpperCase()))}</h2>${s.days != null ? `<div class="p-sub">${s.days} days until ${esc(s.sw.name)}</div>` : ""}</div>
+      </div>
+      <dl class="p-facts"><dt>Incursions logged</dt><dd>${s.inc}</dd><dt>Earths lost</dt><dd>${s.lost.length}</dd><dt>Timelines at risk</dt><dd>${s.risk.length} of ${DOC.universes.length}</dd></dl>
+      <p class="p-plot">${esc(a.detail || a.text)}</p>
+      ${incRows.length ? `<section class="p-sec"><h4>Incursions on record</h4>${incRows.map((e) => `<button class="al-mini" data-go="incursion:${esc(e.id)}">⚠ ${esc(code(IX.u.get(e.universe)))} × ${esc(code(IX.u.get(e.incursion)))} · ${esc(e.title)}</button>`).join("")}</section>` : ""}
+      ${s.lost.length ? `<section class="p-sec"><h4>Earths already lost</h4>${s.lost.map((u) => `<button class="al-mini term" data-go="event:${esc(u.terminatedBy)}">TERMINATED · ${esc(u.name)}</button>`).join(" ")}</section>` : ""}
+      <section class="p-sec"><h4>Timelines at risk · ${s.risk.length}</h4><div class="risk-list">${s.risk.map((u) => `<button data-tune="${esc(u.id)}" style="--c:${u.color}"><i></i><span>${esc(chNum(u.id))}</span>${esc(u.name)}<em>UNSTABLE</em></button>`).join("")}</div></section>
+      ${actions([`<button class="btn" data-menu="share">⤓ Save image</button>`])}`;
+  }
+
+  // ------------------------------------------------------------ what to watch before a title
+  const seriesKey = (name) =>
+    name.toLowerCase().replace(/^the\s+/, "").split(/[:(]/)[0].replace(/\s+(vol\.?\s*\d+|\d+|season.*)$/, "").replace(/[*!?.…]+$/, "").trim();
+  const sameSeries = (a, b) => {
+    const x = seriesKey(a), y = seriesKey(b);
+    return x.length >= 4 && y.length >= 4 && (x === y || x.startsWith(y + " ") || y.startsWith(x + " "));
+  };
+  const castOf = (t) => new Set([...t.heroes, ...t.villains].map((id) => ROOT.get(id) || id));
+
+  /** Earlier releases that set this title up: the same series, and the last place its people were seen. */
+  function prepFor(t) {
+    if (!t.released) return [];
+    const grp = (x) => IX.u.get(x.universe)?.group || "";
+    const before = DOC.titles.filter((c) => c.id !== t.id && c.released && c.released < t.released && !isSoon(c) && (grp(c) === grp(t) || c.universe === "sacred" || [...c.heroes, ...c.villains].some((id) => t.heroes.includes(id) || t.villains.includes(id))));
+    const cast = castOf(t);
+    const last = new Map(); // character root -> the latest earlier title they're in
+    for (const c of before) for (const r of castOf(c)) if (cast.has(r) && (!last.has(r) || last.get(r).released < c.released)) last.set(r, c);
+    const out = [];
+    for (const c of before) {
+      let score = 0;
+      const why = [];
+      if (sameSeries(c.name, t.name)) {
+        score += 4;
+        why.push("earlier in the series");
+      }
+      const shared = [...castOf(c)].filter((r) => cast.has(r));
+      const lastSeen = shared.filter((r) => last.get(r) === c);
+      score += shared.length + lastSeen.length * 2;
+      if (lastSeen.length) why.push("last seen here: " + lastSeen.slice(0, 3).map((r) => IX.c.get(r)?.name || r).join(", "));
+      else if (shared.length >= 2) why.push("also has " + shared.slice(0, 3).map((r) => IX.c.get(r)?.name || r).join(", "));
+      if (c.universe === t.universe && c.universe !== "sacred") {
+        score += 1;
+        if (!why.length) why.push("same universe");
+      }
+      if (score > 0) out.push({ t: c, score, why });
+    }
+    out.sort((a, b) => b.score - a.score);
+    let pick = out.filter((x) => x.score >= 4).slice(0, 8);
+    if (pick.length < 3) pick = out.slice(0, 3);
+    return pick.sort((a, b) => (a.t.released < b.t.released ? -1 : 1));
+  }
+
+  function prepSet() {
+    if (!st.prep || !IX.t.has(st.prep)) return null;
+    return new Set([st.prep, ...prepFor(IX.t.get(st.prep)).map((x) => x.t.id)]);
+  }
+
+  function prepBlock(t) {
+    const list = prepFor(t);
+    if (!list.length) return "";
+    const on = st.prep === t.id;
+    return `<section class="p-sec"><h4>Watch before this · ${list.length}</h4>
+      <ol class="prep">${list.map((x, i) => `<li><button data-go="title:${esc(x.t.id)}"><b>${i + 1}</b><span><i>${esc(x.t.name)}</i><small>${esc(String(x.t.released).slice(0, 4))} · ${esc(x.why.join(" · "))}</small></span></button></li>`).join("")}</ol>
+      <button class="btn${on ? " on" : ""}" data-prep="${esc(t.id)}">${on ? "✕ Stop highlighting" : "◎ Highlight them on the map"}</button>
+      <p class="p-note">Picked from shared characters and series in the data, so it's a guide, not a rule.</p></section>`;
+  }
+
+  function setPrep(id) {
+    st.prep = st.prep === id ? "" : id;
+    if (st.prep && st.trace) {
+      st.trace = "";
+      $("traceSel").value = "";
+      renderTraceBar();
+    }
+    if (st.prep && st.stone) {
+      st.stone = "";
+      $("stoneSel").value = "";
+      renderLog();
+      renderHead();
+    }
+    renderNodes();
+    renderPanel();
+  }
+
+  // ------------------------------------------------------------ deaths and returns
+  const RETURN_LABEL = { variant: "A VARIANT", rebuilt: "REBUILT", regrew: "REGREW", revived: "REVIVED", afterlife: "IN THE AFTERLIFE", ghost: "AS A GHOST", fake: "NOT REALLY", past: "SEEN IN THE PAST", blip: "UN-DUSTED" };
+  const REAL_RETURN = new Set(["variant", "rebuilt", "regrew", "revived", "ghost"]);
+
+  /** Every death on the Sacred Timeline (and the TVA's), with what happened next. */
+  function deathList() {
+    const out = [];
+    const seen = new Set();
+    for (const e of DOC.events) {
+      if (e.universe !== "sacred" && e.universe !== "tva") continue;
+      for (const id of e.kills) {
+        if (seen.has(id) || !IX.c.has(id)) continue;
+        seen.add(id);
+        const c = IX.c.get(id);
+        const back = DOC.returns.filter((r) => r.character === id && r.kind !== "blip");
+        const t = e.titleRef && IX.t.get(e.titleRef);
+        out.push({ c, e, t, saga: t?.saga || "", back, real: back.some((r) => REAL_RETURN.has(r.kind)) });
+      }
+    }
+    return out.sort((a, b) => a.e.year - b.e.year);
+  }
+
+  function deathsPanel() {
+    const all = deathList();
+    const came = all.filter((d) => d.real);
+    const sort = all.filter((d) => !d.real && d.back.length);
+    const stayed = all.filter((d) => !d.back.length);
+    const blip = DOC.returns.filter((r) => r.kind === "blip" && IX.c.has(r.character));
+    const row = (d) => `<li class="dl-row${d.real ? " back" : ""}">
+        <button data-go="char:${esc(d.c.id)}" class="dl-who" style="--c:${d.c.color || "var(--amber)"}"><i></i>${esc(d.c.name)}</button>
+        <button data-go="event:${esc(d.e.id)}" class="dl-died">✝ ${esc(fmtYear(d.e.year))} · ${esc(d.e.title)}</button>
+        ${d.back.map((r) => `<button ${r.event ? `data-go="event:${esc(r.event)}"` : r.titleRef ? `data-go="title:${esc(r.titleRef)}"` : "disabled"} class="dl-back k-${r.kind}"><em>${RETURN_LABEL[r.kind]}</em> ${esc(r.how)}</button>`).join("")}
+      </li>`;
+    const bySaga = new Map();
+    for (const d of all) {
+      if (!d.saga) continue;
+      const s = bySaga.get(d.saga) || { n: 0, undone: 0 };
+      s.n++;
+      if (d.real) s.undone++;
+      bySaga.set(d.saga, s);
+    }
+    return `<div class="p-head uni" style="--c:#ff4747">
+        <div class="crest" style="--c:#ff4747">✝</div>
+        <div class="p-head-text"><div class="p-kicker" style="color:#ff6b6b">TVA CASUALTY REPORT · SACRED TIMELINE</div><h2>Deaths and returns</h2><div class="p-sub">Who died, and who didn't stay dead.</div></div>
+      </div>
+      <dl class="p-facts"><dt>Deaths</dt><dd>${all.length}</dd><dt>Came back</dt><dd>${came.length}</dd><dt>Stayed dead</dt><dd>${all.length - came.length}</dd><dt>Dusted, then restored</dt><dd>${blip.length}+ <small class="dim">(half of all life)</small></dd></dl>
+      ${bySaga.size ? `<section class="p-sec"><h4>Do deaths stick?</h4>${[...bySaga.entries()].map(([name, s]) => `<div class="saga-row"><span>${esc(name)}</span><i style="--w:${s.n ? Math.max(4, (s.undone / s.n) * 100).toFixed(0) : 0}%"></i><b>${s.undone}/${s.n}</b><small>deaths later undone</small></div>`).join("")}</section>` : ""}
+      ${came.length ? `<section class="p-sec"><h4>Came back · ${came.length}</h4><ol class="dl">${came.map(row).join("")}</ol></section>` : ""}
+      ${sort.length ? `<section class="p-sec"><h4>Sort of: seen again, but not back · ${sort.length}</h4><ol class="dl">${sort.map(row).join("")}</ol></section>` : ""}
+      <section class="p-sec"><h4>Stayed dead · ${stayed.length}</h4><ol class="dl">${stayed.map(row).join("")}</ol></section>
+      ${blip.length ? `<section class="p-sec"><h4>The Blip: dusted in 2018, back in 2023</h4><div class="chips-wrap">${blip.map((r) => personChip(r.character, "hero")).join("")}</div></section>` : ""}
+      <p class="p-note">Counts the deaths logged on the Sacred Timeline in the data. Spotted one we missed? Use “Report a mistake”.</p>
+      ${actions([`<button class="btn" data-menu="share">⤓ Save image</button>`])}`;
+  }
+
+  // ------------------------------------------------------------ shareable snapshot image
+  function snapCaption() {
+    if (st.stone) {
+      const list = stonesOn();
+      if (list.length === 1) return { title: list[0].name, sub: list[0].alias, lines: list[0].path.map((p) => `${stoneWhen(p)}  ${p.place}${p.status !== "held" ? "  [" + STATUS_LABEL[p.status] + "]" : ""}`) };
+      return { title: "The Infinity Stones", sub: "where every stone went", lines: list.map((a) => { const m = a.path.filter((p) => p.status === "held" || p.status === "destroyed"); const l = m[m.length - 1]; return `${a.name}: ${l ? stoneWhen(l) + ", " + l.place : ""}`; }) };
+    }
+    if (st.prep && IX.t.has(st.prep)) {
+      const t = IX.t.get(st.prep);
+      return { title: "Before " + t.name, sub: "watch these first", lines: prepFor(t).map((x, i) => `${i + 1}. ${x.t.name} (${String(x.t.released).slice(0, 4)})`) };
+    }
+    if (st.trace) {
+      const c = IX.c.get(st.trace);
+      const ts = L.order.filter((t) => traceSet()?.has(t.id));
+      return { title: c ? c.name : "Character trace", sub: `${ts.length} appearances`, lines: ts.map((t) => `${String(t.released || "").slice(0, 4)}  ${t.name}`) };
+    }
+    const s = st.sel;
+    if (s && s.type === "title" && IX.t.has(s.id)) { const t = IX.t.get(s.id); return { title: t.name, sub: [t.phase, t.saga].filter(Boolean).join(" · "), lines: [t.plot] }; }
+    if (s && s.type === "deaths") { const d = deathList(); return { title: "Deaths and returns", sub: `${d.length} deaths, ${d.filter((x) => x.real).length} came back`, lines: d.filter((x) => x.real).map((x) => `${x.c.name}: ${RETURN_LABEL[x.back.find((r) => REAL_RETURN.has(r.kind)).kind].toLowerCase()}`) }; }
+    if (L.ch) { const u = IX.u.get(st.ch); return { title: u ? u.name : "Channel", sub: `channel ${chNum(st.ch)}`, lines: [] }; }
+    return { title: "The Multiverse", sub: `${DOC.universes.length} timelines · ${DOC.titles.length} titles`, lines: [] };
+  }
+
+  function wrapText(ctx, text, max) {
+    const words = String(text || "").split(/\s+/), out = [];
+    let line = "";
+    for (const w of words) {
+      const next = line ? line + " " + w : w;
+      if (ctx.measureText(next).width > max && line) { out.push(line); line = w; } else line = next;
+    }
+    if (line) out.push(line);
+    return out;
+  }
+
+  async function snapshot() {
+    const vp = $("viewport").getBoundingClientRect();
+    const w = Math.round(vp.width), h = Math.round(vp.height);
+    const svg = $("map").cloneNode(true);
+    svg.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+    svg.setAttribute("width", w);
+    svg.setAttribute("height", h);
+    let css = "";
+    for (const sh of document.styleSheets) {
+      try { for (const r of sh.cssRules) css += r.cssText + "\n"; } catch {}
+    }
+    const style = document.createElementNS("http://www.w3.org/2000/svg", "style");
+    style.textContent = css;
+    svg.insertBefore(style, svg.firstChild);
+    const xml = new XMLSerializer().serializeToString(svg);
+    const img = new Image();
+    img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(xml);
+    try { await img.decode(); } catch { return showOsd("SNAPSHOT FAILED", "your browser couldn't draw the map"); }
+
+    const cap = snapCaption();
+    const side = cap.lines.length ? 360 : 0;
+    const S = 2, head = 74, foot = 40;
+    const W = w + side, H = Math.max(h, 420) + head + foot;
+    const cv = document.createElement("canvas");
+    cv.width = W * S;
+    cv.height = H * S;
+    const ctx = cv.getContext("2d");
+    ctx.scale(S, S);
+    const mono = getComputedStyle(document.body).fontFamily;
+    ctx.fillStyle = "#090503";
+    ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = "rgba(255,120,40,0.06)";
+    for (let x = 0; x < w; x += 22) { ctx.beginPath(); ctx.moveTo(x + 0.5, head); ctx.lineTo(x + 0.5, head + h); ctx.stroke(); }
+    for (let y = head; y < head + h; y += 22) { ctx.beginPath(); ctx.moveTo(0, y + 0.5); ctx.lineTo(w, y + 0.5); ctx.stroke(); }
+    ctx.drawImage(img, 0, head, w, h);
+    // red title bar, like the monitors
+    const g = ctx.createLinearGradient(0, 0, 0, head);
+    g.addColorStop(0, "#8f2a17");
+    g.addColorStop(1, "#5e1a0e");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, head);
+    ctx.fillStyle = "#ffcfaa";
+    ctx.fillRect(18, 18, 132, 38);
+    ctx.fillStyle = "#2a0d06";
+    ctx.font = `700 24px ${mono}`;
+    ctx.fillText("CANONBALL", 24, 45);
+    ctx.fillStyle = "#fff";
+    ctx.font = `700 22px ${mono}`;
+    ctx.fillText(cap.title.toUpperCase().slice(0, 60), 170, 36);
+    ctx.fillStyle = "#ffd9b8";
+    ctx.font = `13px ${mono}`;
+    ctx.fillText((cap.sub || "").slice(0, 90), 170, 58);
+    // the list down the side
+    if (side) {
+      ctx.fillStyle = "#0b0503";
+      ctx.fillRect(w, head, side, H - head - foot);
+      ctx.fillStyle = "#5e1a0e";
+      ctx.fillRect(w, head, 2, H - head - foot);
+      ctx.font = `13px ${mono}`;
+      let y = head + 30;
+      for (const l of cap.lines) {
+        for (const part of wrapText(ctx, l, side - 44)) {
+          if (y > H - foot - 16) break;
+          ctx.fillStyle = "#ffc27a";
+          ctx.fillText(part, w + 24, y);
+          y += 19;
+        }
+        y += 5;
+      }
+    }
+    ctx.fillStyle = "#0b0503";
+    ctx.fillRect(0, H - foot, W, foot);
+    ctx.fillStyle = "rgba(233,217,191,0.6)";
+    ctx.font = `12px ${mono}`;
+    ctx.fillText(`Unofficial fan project, not affiliated with Marvel or Disney · ${location.host}${location.pathname}`.slice(0, 150), 18, H - 15);
+
+    const name = "canonball-" + cap.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") + ".png";
+    cv.toBlob((blob) => {
+      if (!blob) return showOsd("SNAPSHOT FAILED", "try another browser");
+      const file = new File([blob], name, { type: "image/png" });
+      const url = URL.createObjectURL(blob);
+      const canShare = !!(navigator.canShare && navigator.canShare({ files: [file] }));
+      const box = document.createElement("div");
+      box.className = "snap-modal";
+      box.innerHTML = `<div class="snap-card" role="dialog" aria-label="Image preview">
+          <div class="snap-head"><b>SNAPSHOT</b><span>${esc(name)}</span></div>
+          <img src="${url}" alt="${esc(cap.title)}">
+          <div class="snap-btns">
+            <a class="btn primary" href="${url}" download="${esc(name)}">⤓ Save image</a>
+            ${canShare ? `<button class="btn" data-snap="share">↗ Share</button>` : ""}
+            <button class="btn" data-snap="close">Close</button>
+          </div></div>`;
+      const close = () => { box.remove(); URL.revokeObjectURL(url); };
+      box.addEventListener("click", async (e) => {
+        const act = e.target.closest("[data-snap]")?.dataset.snap;
+        if (e.target === box || act === "close") return close();
+        if (act === "share") try { await navigator.share({ files: [file], title: "CANONBALL · " + cap.title }); } catch {}
+      });
+      document.body.appendChild(box);
+    }, "image/png");
+  }
+
+  // ------------------------------------------------------------ the Infinity Stones (any tracked artifact)
+  const stonesOn = () => (!st.stone ? [] : st.stone === "all" ? DOC.artifacts : DOC.artifacts.filter((a) => a.id === st.stone));
+  const STATUS_LABEL = { held: "", destroyed: "DESTROYED", borrowed: "TIME HEIST · RETURNED", branch: "LOST TO A BRANCH" };
+
+  /** Titles and events the traced stones pass through (for dimming everything else). */
+  function stoneSet() {
+    if (!st.stone) return null;
+    const s = new Set();
+    for (const a of stonesOn()) for (const p of a.path) {
+      if (p.titleRef) s.add(p.titleRef);
+      if (p.event) s.add("ev:" + p.event);
+    }
+    return s;
+  }
+
+  /** Where a step sits on the map: its event if that's drawn, else the title that shows it. */
+  function stonePoint(p) {
+    return (p.event && L.pos.get("ev:" + p.event)) || (p.titleRef && L.pos.get(p.titleRef)) || null;
+  }
+
+  function stoneOptions() {
+    const sel = $("stoneSel");
+    if (!DOC.artifacts.length) {
+      sel.closest("label").hidden = true;
+      return;
+    }
+    sel.closest("label").hidden = false;
+    sel.innerHTML = `<option value="">None</option><option value="all">All ${DOC.artifacts.length === 6 ? "six" : DOC.artifacts.length}</option>` + DOC.artifacts.map((a) => `<option value="${esc(a.id)}">${esc(a.name)}</option>`).join("");
+    if (st.stone && st.stone !== "all" && !DOC.artifacts.some((a) => a.id === st.stone)) st.stone = "";
+    sel.value = st.stone;
+  }
+
+  function setStone(id) {
+    st.stone = id === "all" || DOC.artifacts.some((a) => a.id === id) ? id : "";
+    $("stoneSel").value = st.stone;
+    if (st.stone && st.trace) {
+      st.trace = "";
+      $("traceSel").value = "";
+      renderTraceBar();
+    }
+    renderHead();
+    writeUrl();
+    renderNodes();
+    renderLog();
+    if (st.stone && st.stone !== "all") select({ type: "stone", id: st.stone });
+    else if (st.stone === "all") select({ type: "stones", id: "all" });
+    else if (st.sel && (st.sel.type === "stone" || st.sel.type === "stones")) select(null);
+  }
+
+  /** Gems on every stop, joined by a line in the stone's colour, in the order it changed hands. */
+  function renderStones() {
+    const out = [];
+    const stack = new Map(); // how many gems already sit on a point
+    for (const a of stonesOn()) {
+      const pts = [];
+      a.path.forEach((p, i) => {
+        const at = stonePoint(p);
+        if (!at) return;
+        const key = `${Math.round(at.x)}|${Math.round(at.y)}`;
+        const k = stack.get(key) || 0;
+        stack.set(key, k + 1);
+        const g = { x: at.x + 12 + (k % 3) * 11, y: at.y - 16 - Math.floor(k / 3) * 11, p, i };
+        if (p.status === "held" || p.status === "destroyed") pts.push(g);
+        const cls = p.status === "destroyed" ? "gone" : p.status === "borrowed" || p.status === "branch" ? "heist" : "";
+        out.push(`<g class="gem ${cls}" data-stone="${esc(a.id)}" data-step="${i}" transform="translate(${g.x.toFixed(1)},${g.y.toFixed(1)})" style="--g:${a.color}">
+          <circle class="gem-hit" r="9"/>${cls === "gone" ? `<path class="gem-x" d="M-4 -4 L4 4 M4 -4 L-4 4"/>` : `<rect x="-4" y="-4" width="8" height="8" transform="rotate(45)"/>`}</g>`);
+      });
+      if (pts.length > 1) {
+        let d = `M${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
+        for (let j = 1; j < pts.length; j++) {
+          const a0 = pts[j - 1], b = pts[j];
+          const lift = Math.min(70, 14 + Math.abs(b.x - a0.x) * 0.06);
+          d += ` Q${((a0.x + b.x) / 2).toFixed(1)} ${(Math.min(a0.y, b.y) - lift).toFixed(1)} ${b.x.toFixed(1)} ${b.y.toFixed(1)}`;
+        }
+        out.unshift(`<path class="stone-path" d="${d}" style="--g:${a.color}"/>`);
+      }
+    }
+    $("gStones").innerHTML = out.join("");
+  }
+
+  const stoneWhen = (p) => (p.yearApprox ? "c. " : "") + fmtYear(p.year);
+  function stoneRow(a, p, i) {
+    const t = p.titleRef && IX.t.get(p.titleRef);
+    const go = p.event ? `event:${p.event}` : t ? `title:${t.id}` : "";
+    return `<li class="st-step st-${p.status}"><button ${go ? `data-go="${esc(go)}"` : "disabled"} data-step="${i}">
+      <span class="st-dot" style="--g:${a.color}"></span>
+      <span class="st-txt"><b>${esc(stoneWhen(p))} · ${esc(p.place)}</b><span>${esc(p.who)}</span>${t ? `<small>${esc(t.name)}${p.universe && p.universe !== "sacred" ? " · " + esc(uniName(p.universe)) : ""}</small>` : ""}${STATUS_LABEL[p.status] ? `<em>${STATUS_LABEL[p.status]}</em>` : ""}</span></button></li>`;
+  }
+
+  function stonePanel(a) {
+    const main = a.path.filter((p) => p.status === "held" || p.status === "destroyed");
+    const heist = a.path.filter((p) => p.status === "borrowed" || p.status === "branch");
+    const last = main[main.length - 1];
+    const holders = new Set(main.map((p) => p.holder).filter(Boolean));
+    return `<div class="p-head uni" style="--c:${a.color}">
+        <div class="crest stone-crest" style="--g:${a.color}"><span></span></div>
+        <div class="p-head-text">
+          <div class="p-kicker" style="color:${a.color}">${esc((a.kind || "ARTIFACT").toUpperCase())}${a.alias ? " · " + esc(a.alias.toUpperCase()) : ""}</div>
+          <h2>${esc(a.name)}</h2>
+          ${last ? `<div class="p-sub">Last seen: ${esc(stoneWhen(last))}, ${esc(last.place)}${last.status === "destroyed" ? " — destroyed" : ""}</div>` : ""}
+        </div>
+      </div>
+      ${a.desc ? `<p class="p-plot">${esc(a.desc)}</p>` : ""}
+      <dl class="p-facts"><dt>Stops</dt><dd>${main.length}</dd><dt>Holders</dt><dd>${holders.size}</dd><dt>First seen</dt><dd>${esc(main[0] ? stoneWhen(main[0]) : "—")}</dd></dl>
+      <section class="p-sec"><h4>Chain of custody</h4><ol class="st-chain">${a.path.map((p, i) => (p.status === "held" || p.status === "destroyed" ? stoneRow(a, p, i) : "")).join("")}</ol></section>
+      ${heist.length ? `<section class="p-sec"><h4>Borrowed by time travellers</h4><ol class="st-chain">${a.path.map((p, i) => (p.status === "borrowed" || p.status === "branch" ? stoneRow(a, p, i) : "")).join("")}</ol></section>` : ""}
+      ${actions([`<button class="btn" data-stone-set="all">◆ Show all six</button>`, discussBtn("artifact:" + a.id, a.name)])}`;
+  }
+
+  function stonesPanel() {
+    return `<div class="p-head uni" style="--c:#ffd23f">
+        <div class="crest stone-crest six"><span style="--g:#4aa8ff"></span><span style="--g:#ffd23f"></span><span style="--g:#ff3b3b"></span><span style="--g:#b05cff"></span><span style="--g:#3cff8a"></span><span style="--g:#ff9d3c"></span></div>
+        <div class="p-head-text"><div class="p-kicker" style="color:#ffd23f">THE INFINITY STONES</div><h2>Where are they?</h2><div class="p-sub">Every stone, every holder, in story order.</div></div>
+      </div>
+      <ol class="st-six">${DOC.artifacts.map((a) => {
+        const main = a.path.filter((p) => p.status === "held" || p.status === "destroyed");
+        const last = main[main.length - 1];
+        return `<li><button data-stone-set="${esc(a.id)}" style="--g:${a.color}"><span class="st-dot"></span><span class="st-txt"><b>${esc(a.name)}</b><small>${esc(a.alias)}</small><span>${last ? `${esc(stoneWhen(last))} · ${esc(last.place)}${last.status === "destroyed" ? " · destroyed" : ""}` : ""}</span></span><em>${main.length} stops</em></button></li>`;
+      }).join("")}</ol>
+      ${sagaScore()}`;
+  }
+
+  /** Plot holes per title, saga by saga: how tight is the continuity? */
+  function sagaScore() {
+    const sagas = new Map();
+    for (const t of DOC.titles) {
+      if (!t.saga || isSoon(t)) continue;
+      const s = sagas.get(t.saga) || { titles: 0, holes: 0 };
+      s.titles++;
+      s.holes += t.plotHoles.length;
+      sagas.set(t.saga, s);
+    }
+    if (!sagas.size) return "";
+    const rows = [...sagas.entries()].map(([name, s]) => ({ name, ...s, rate: s.holes / s.titles }));
+    const max = Math.max(...rows.map((r) => r.rate), 0.01);
+    return `<section class="p-sec"><h4>Continuity check · plot holes per title</h4>
+      ${rows.map((r) => `<div class="saga-row"><span>${esc(r.name)}</span><i style="--w:${((r.rate / max) * 100).toFixed(0)}%"></i><b>${r.rate.toFixed(2)}</b><small>${r.holes} in ${r.titles}</small></div>`).join("")}
+      <p class="p-note">Lower is tighter. Counted from the plot holes logged in the data, so it's only as fair as the list.</p></section>`;
+  }
+
   // ------------------------------------------------------------ selection & detail panel
   function select(s, { center = false } = {}) {
+    if (st.prep && !(s && s.type === "title" && s.id === st.prep) && !(s && s.type === "deaths")) st.prep = "";
     st.sel = s;
     writeUrl();
     renderNodes();
@@ -1122,6 +1732,10 @@
     else if (s && s.type === "char" && IX.c.has(s.id)) html = charPanel(IX.c.get(s.id));
     else if (s && s.type === "event" && IX.e.has(s.id)) html = eventPanel(IX.e.get(s.id));
     else if (s && s.type === "nexus" && IX.u.has(s.id)) html = nexusPanel(IX.u.get(s.id));
+    else if (s && s.type === "stone" && DOC.artifacts.some((a) => a.id === s.id)) html = stonePanel(DOC.artifacts.find((a) => a.id === s.id));
+    else if (s && s.type === "stones") html = stonesPanel();
+    else if (s && s.type === "deaths") html = deathsPanel();
+    else if (s && s.type === "collapse" && ALERT()) html = collapsePanel();
     else if (s && s.type === "incursion" && IX.e.has(s.id) && IX.e.get(s.id).incursion) html = incursionPanel(IX.e.get(s.id));
     panel.hidden = !html;
     $("stage").classList.toggle("has-panel", !!html);
@@ -1182,6 +1796,7 @@
       ${t.plot ? `<p class="p-plot">${esc(t.plot)}</p>` : ""}
       ${t.heroes.length ? `<section class="p-sec"><h4>Heroes</h4><div class="chips-wrap">${t.heroes.map((id) => personChip(id, "hero")).join("")}</div></section>` : ""}
       ${t.villains.length ? `<section class="p-sec"><h4>Villains</h4><div class="chips-wrap">${t.villains.map((id) => personChip(id, "villain")).join("")}</div></section>` : ""}
+      ${prepBlock(t)}
       ${holesBlock(t.plotHoles)}
       ${actions([
         `<a class="btn primary" href="whatif/?title=${encodeURIComponent(t.id)}" title="Open this title in the What-If simulator">⟲ What if…?</a>`,
@@ -1406,7 +2021,15 @@
     }
     if (st.group && !GROUPS.includes(st.group)) st.group = "";
     $("groupChips").innerHTML = [`<button role="tab" data-group="" class="${st.group || st.ch ? "" : "on"}">All <b>${DOC.titles.length}</b></button>`, ...GROUPS.map((g) => `<button role="tab" data-group="${esc(g)}" class="${st.group === g ? "on" : ""}">${esc(g)} <b>${counts.get(g) || 0}</b></button>`)].join("");
+    chipsEnd();
   }
+  /** Fade the chip row's edge only while there's more to scroll to. */
+  function chipsEnd() {
+    const c = $("groupChips");
+    c.classList.toggle("at-end", c.scrollLeft + c.clientWidth >= c.scrollWidth - 4);
+  }
+  $("groupChips").addEventListener("scroll", chipsEnd, { passive: true });
+  addEventListener("resize", chipsEnd);
 
   function renderStat() {
     const n = L.order.length;
@@ -1477,6 +2100,8 @@
         tune(e.universe, { keepSel: true });
       }
       select({ type, id }, { center: true });
+    } else if (type === "collapse") {
+      select(st.sel && st.sel.type === "collapse" ? null : { type: "collapse", id: "all" });
     } else if (type === "incursion") {
       const e = IX.e.get(id);
       if (!e) return;
@@ -1521,7 +2146,7 @@
   function showTip(node) {
     const tip = $("tip");
     clearTimeout(tipHide);
-    const key = node.dataset.inc ? "inc:" + node.dataset.inc : node.dataset.ev || node.dataset.id || node.dataset.nexus || node.dataset.arc + node.dataset.tip;
+    const key = node.dataset.stone ? `gem:${node.dataset.stone}:${node.dataset.step}` : node.dataset.inc ? "inc:" + node.dataset.inc : node.dataset.ev || node.dataset.id || node.dataset.nexus || node.dataset.arc + node.dataset.tip;
     if (key === tipKey && tip.classList.contains("show")) return; // still on the same thing: leave it be
     tipKey = key;
     if (node.dataset.nexus) {
@@ -1530,6 +2155,13 @@
       const cause = u && u.causedBy && IX.e.get(u.causedBy);
       if (!u) return;
       tip.innerHTML = `<div class="tip-nexus">NEXUS</div><div><b>${esc(u.name)}</b><small>Branches off ${esc(p ? p.name : "?")}${u.divergeYear != null ? " in " + esc(fmtYear(u.divergeYear)) : ""}</small>${cause ? `<small class="dim">Caused by: ${esc(cause.title)}</small>` : ""}</div>`;
+      return placeTip(node);
+    }
+    if (node.dataset.stone) {
+      const a = DOC.artifacts.find((x) => x.id === node.dataset.stone);
+      const p = a && a.path[+node.dataset.step];
+      if (!p) return;
+      tip.innerHTML = `<div class="tip-gem" style="--g:${a.color}"></div><div><b>${esc(a.name)} · ${esc(stoneWhen(p))}</b><small>${esc(p.place)}</small><small class="dim">${esc(p.who)}</small>${STATUS_LABEL[p.status] ? `<small class="warn">${STATUS_LABEL[p.status]}</small>` : ""}</div>`;
       return placeTip(node);
     }
     if (node.dataset.inc) {
@@ -1601,7 +2233,7 @@
     });
     vp.addEventListener("pointermove", (e) => {
       if (!pointers.has(e.pointerId)) {
-        const n = e.target.closest && e.target.closest(".node, .nexus, .travel, .incursion");
+        const n = e.target.closest && e.target.closest(".gem, .node, .nexus, .travel, .incursion");
         if (n) showTip(n);
         else hideTip();
         return;
@@ -1630,8 +2262,12 @@
       vp.classList.remove("panning");
       if (pointers.size < 2) pinch = null;
       if (drag && !drag.moved && e.type === "pointerup") {
-        const n = drag.target.closest && drag.target.closest(".node, .nexus, .travel, .incursion");
-        if (n && n.dataset.inc) select({ type: "incursion", id: n.dataset.inc });
+        const n = drag.target.closest && drag.target.closest(".gem, .node, .nexus, .travel, .incursion");
+        if (n && n.dataset.stone) {
+          const a = DOC.artifacts.find((x) => x.id === n.dataset.stone);
+          if (st.stone !== a.id) setStone(a.id);
+          else select({ type: "stone", id: a.id });
+        } else if (n && n.dataset.inc) select({ type: "incursion", id: n.dataset.inc });
         else if (n && n.dataset.nexus) select({ type: "nexus", id: n.dataset.nexus });
         else if (n && n.dataset.arc) go(n.dataset.arc);
         else if (n && n.dataset.ev) select({ type: "event", id: n.dataset.ev });
@@ -1683,6 +2319,7 @@
       home();
     };
     $("traceSel").onchange = (e) => setTrace(e.target.value);
+    $("stoneSel").onchange = (e) => setStone(e.target.value);
     $("optBranches").onchange = (e) => {
       st.branches = e.target.checked;
       writeUrl();
@@ -1732,7 +2369,22 @@
         if (tn.closest(".guide") && window.innerWidth <= 860) toggleGuide(false);
         return;
       }
+      const ss = e.target.closest("[data-stone-set]");
+      if (ss) return setStone(ss.dataset.stoneSet);
       const menu = e.target.closest("[data-menu]")?.dataset.menu;
+      if (menu === "stones") return setStone(st.stone ? "" : "all");
+      if (menu === "deaths") {
+        select(st.sel && st.sel.type === "deaths" ? null : { type: "deaths", id: "all" });
+        return renderHead();
+      }
+      if (menu === "share") return snapshot();
+      if (e.target.closest("[data-alert-min]")) {
+        alertMin = !alertMin;
+        try { localStorage.setItem("canonball_alert_min", alertMin ? "1" : "0"); } catch {}
+        return renderCollapse();
+      }
+      const pp = e.target.closest("[data-prep]");
+      if (pp) return setPrep(pp.dataset.prep);
       if (menu === "guide") return toggleGuide();
       if (menu === "log") return toggleLog();
       if (menu === "holes") return toggleHoles();
@@ -1901,12 +2553,14 @@
 
   function refreshAll() {
     if (st.sel) {
-      const ok = st.sel.type === "title" ? IX.t.has(st.sel.id) : st.sel.type === "char" ? IX.c.has(st.sel.id) : st.sel.type === "event" ? IX.e.has(st.sel.id) : st.sel.type === "incursion" ? IX.e.has(st.sel.id) : st.sel.type === "nexus" ? IX.u.has(st.sel.id) && !!IX.u.get(st.sel.id).parent : IX.u.has(st.sel.id);
+      const ok = st.sel.type === "title" ? IX.t.has(st.sel.id) : st.sel.type === "char" ? IX.c.has(st.sel.id) : st.sel.type === "event" ? IX.e.has(st.sel.id) : st.sel.type === "stones" || st.sel.type === "deaths" ? true : st.sel.type === "collapse" ? !!ALERT() : st.sel.type === "stone" ? DOC.artifacts.some((a) => a.id === st.sel.id) : st.sel.type === "incursion" ? IX.e.has(st.sel.id) : st.sel.type === "nexus" ? IX.u.has(st.sel.id) && !!IX.u.get(st.sel.id).parent : IX.u.has(st.sel.id);
       if (!ok) st.sel = null;
     }
     renderChips();
     traceOptions();
+    stoneOptions();
     $("optBranches").checked = st.branches;
+    renderCollapse();
     render();
     renderPanel();
     renderCountdown();
@@ -1931,6 +2585,7 @@
     $("boot").classList.add("gone");
     $("screen").classList.add("power-on");
     setTimeout(showOsd, 700);
+    setTimeout(alertFlash, 900);
     setTimeout(() => ($("boot").hidden = true), 450);
     bind();
     watchData();

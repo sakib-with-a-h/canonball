@@ -43,6 +43,10 @@
         subtitle: str(raw.meta?.subtitle, 300),
         updated: str(raw.meta?.updated, 40),
         disclaimer: str(raw.meta?.disclaimer, 2000),
+        // a site-wide warning banner (e.g. the multiverse collapsing); delete meta.alert to turn it off
+        alert: raw.meta?.alert && typeof raw.meta.alert === "object" && raw.meta.alert.title
+          ? { title: str(raw.meta.alert.title, 200), text: str(raw.meta.alert.text, 1000), detail: str(raw.meta.alert.detail, 3000), until: typeof raw.meta.alert.until === "string" ? raw.meta.alert.until : null }
+          : null,
         notes: str(raw.meta?.notes, 2000),
         sources: arr(raw.meta?.sources).filter((s) => s && s.label).map((s) => ({ label: str(s.label, 300), url: str(s.url, 1000) }))
       },
@@ -51,7 +55,9 @@
       universes: [],
       titles: [],
       characters: [],
-      events: []
+      events: [],
+      artifacts: [],
+      returns: []
     };
     const arch = raw.archetypes && typeof raw.archetypes === "object" ? raw.archetypes : {};
     for (const [k, a] of Object.entries(arch)) {
@@ -163,6 +169,44 @@
         .map((h) => ({ archetype: String(h.archetype), when: h.when === "fail" ? "fail" : "always", title: str(h.title, 200), desc: str(h.desc, 2000), kills: ids(h.kills), sets: ids(h.sets) }));
       if (hooks.length) ev.hooks = hooks;
       doc.events.push(ev);
+    }
+    // returns: characters who came back after dying (variants, rebuilds, the Blip, fakes)
+    for (const r of arr(raw.returns)) {
+      if (!r || typeof r.character !== "string" || !r.character) continue;
+      doc.returns.push({
+        character: r.character,
+        year: num(r.year) ?? 0,
+        kind: ["variant", "rebuilt", "regrew", "revived", "afterlife", "ghost", "fake", "past", "blip"].includes(r.kind) ? r.kind : "revived",
+        how: str(r.how, 1000),
+        universe: str(r.universe, 200),
+        titleRef: typeof r.titleRef === "string" && r.titleRef ? r.titleRef : null,
+        event: typeof r.event === "string" && r.event ? r.event : null
+      });
+    }
+    // artifacts: things whose whereabouts we track across time (the Infinity Stones, and anything else)
+    for (const a of arr(raw.artifacts)) {
+      if (!a || typeof a.id !== "string" || !a.id) continue;
+      doc.artifacts.push({
+        id: a.id,
+        name: str(a.name || a.id, 200),
+        alias: str(a.alias, 200),
+        kind: str(a.kind, 80),
+        color: HEX.test(a.color) ? a.color : "#ffb347",
+        desc: str(a.desc, 2000),
+        path: arr(a.path)
+          .filter((p) => p && typeof p === "object")
+          .map((p) => ({
+            universe: str(p.universe, 200),
+            year: num(p.year) ?? 0,
+            yearApprox: !!p.yearApprox,
+            who: str(p.who, 400),
+            place: str(p.place, 200),
+            holder: typeof p.holder === "string" && p.holder ? p.holder : null,
+            titleRef: typeof p.titleRef === "string" && p.titleRef ? p.titleRef : null,
+            event: typeof p.event === "string" && p.event ? p.event : null,
+            status: ["destroyed", "borrowed", "branch"].includes(p.status) ? p.status : "held"
+          }))
+      });
     }
     return doc;
   }
@@ -312,6 +356,21 @@
       e.fail?.sets.forEach((f) => flags.add(f));
       Object.values(e.failBy || {}).forEach((o) => o.sets.forEach((f) => flags.add(f)));
       (e.hooks || []).forEach((h) => h.sets.forEach((f) => flags.add(f)));
+    }
+    for (const r of doc.returns) {
+      const where = `The return of ${r.character} (${r.year})`;
+      if (!X.c.has(r.character)) warn(`${where} names a character who doesn't exist.`, null);
+      if (r.titleRef && !X.t.has(r.titleRef)) warn(`${where} links to a title that doesn't exist (${r.titleRef}).`, null);
+      if (r.event && !X.e.has(r.event)) warn(`${where} links to an event that doesn't exist (${r.event}).`, null);
+    }
+    for (const a of doc.artifacts) {
+      for (const p of a.path) {
+        const where = `“${a.name}” (${p.year})`;
+        if (p.universe && !X.u.has(p.universe)) warn(`${where} is in a universe that doesn't exist (${p.universe}).`, null);
+        if (p.titleRef && !X.t.has(p.titleRef)) warn(`${where} links to a title that doesn't exist (${p.titleRef}).`, null);
+        if (p.event && !X.e.has(p.event)) warn(`${where} links to an event that doesn't exist (${p.event}).`, null);
+        if (p.holder && !X.c.has(p.holder)) warn(`${where} names a holder who doesn't exist (${p.holder}).`, null);
+      }
     }
     for (const e of doc.events) {
       const ref = { type: "event", id: e.id };

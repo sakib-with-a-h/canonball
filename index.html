@@ -45,6 +45,10 @@
       <span>Trace</span>
       <select id="traceSel" aria-label="Trace a character"></select>
     </label>
+    <label class="trace-pick stone-pick" title="Follow an Infinity Stone from holder to holder">
+      <span>Stones</span>
+      <select id="stoneSel" aria-label="Follow an Infinity Stone"></select>
+    </label>
     <label class="toggle" title="Show branch universes that have no titles of their own (story order only)">
       <input type="checkbox" id="optBranches" checked /> Branches
     </label>
@@ -57,6 +61,8 @@
         <div class="screen" id="screen">
           <div class="stage" id="stage">
             <div class="scr-head" id="scrHead"></div>
+            <div class="collapse" id="collapse" hidden></div>
+            <div class="alert-flash" id="alertFlash" hidden></div>
             <svg class="axis" id="axis" aria-hidden="true"></svg>
             <div class="viewport" id="viewport">
               <svg id="map" role="application" aria-label="Timeline map. Drag to pan, scroll or pinch to zoom, click a title or event for details.">
@@ -74,6 +80,7 @@
                   <g id="gTrace"></g>
                   <g id="gNexus"></g>
                   <g id="gNodes"></g>
+                  <g id="gStones"></g>
                 </g>
               </svg>
               <div class="lane-labels" id="laneLabels"></div>

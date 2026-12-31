@@ -40,7 +40,13 @@
     "label": "Wikipedia: Spider-Man: Beyond the Spider-Verse",
     "url": "https://en.wikipedia.org/wiki/Spider-Man:_Beyond_the_Spider-Verse"
    }
-  ]
+  ],
+  "alert": {
+   "title": "MULTIVERSE COLLAPSE IN PROGRESS",
+   "text": "Incursions are tearing through the multiverse. Earths are colliding, branch timelines are failing, and every reality is at risk.",
+   "detail": "Incursions, two Earths colliding and destroying each other, were set up in Doctor Strange in the Multiverse of Madness and Deadpool & Wolverine, and the saga is heading for Avengers: Secret Wars. In the comics' Secret Wars, the incursions end with the whole multiverse gone and a single patchwork world, Battleworld, left. Until the film is out, CANONBALL treats every timeline except the Sacred one as at risk. We'll redraw the map after Secret Wars.",
+   "until": "t_secretwars"
+  }
  },
  "archetypes": {
   "leader": {
@@ -114,7 +120,8 @@
    "plotHoles": [
     "Endgame and Loki explain time travel differently. In Endgame, the Hulk says changing the past can't change your future. In Loki, the TVA says the heist was 'meant to happen' on the Sacred Timeline. Old Steve on the bench fits neither cleanly.",
     "Nick Fury's Big Week (Iron Man 2, The Incredible Hulk and Thor all within one week in 2011) is only confirmed by a tie-in comic and the official timeline, not by the films themselves.",
-    "Spider-Man: Homecoming's 'Eight Years Later' title card, placed right after the 2012 Battle of New York, would put Homecoming in 2020. Every other source puts it in 2016."
+    "Spider-Man: Homecoming's 'Eight Years Later' title card, placed right after the 2012 Battle of New York, would put Homecoming in 2020. Every other source puts it in 2016.",
+    "Marvel's own reference books long called the MCU Earth-199999, but Multiverse of Madness and Deadpool & Wolverine call it Earth-616, the comics' main universe."
    ],
    "group": "MCU"
   },
@@ -841,7 +848,9 @@
     "loki"
    ],
    "plot": "An arrogant prince is banished to Earth without his hammer while his brother takes the throne.",
-   "plotHoles": [],
+   "plotHoles": [
+    "A right-hand Infinity Gauntlet sits in Odin's vault. Ragnarok has Hela call it a fake, but Infinity War shows Eitri forging Thanos's real one years later, so who made the fake, and why does Odin keep it?"
+   ],
    "canon": "Marvel Studios",
    "badge": "T",
    "phase": "Phase 1",
@@ -867,7 +876,9 @@
     "zola"
    ],
    "plot": "A frail Brooklyn volunteer becomes a super-soldier and takes on HYDRA's Red Skull.",
-   "plotHoles": [],
+   "plotHoles": [
+    "Howard Stark gives Steve a shield of vibranium, a metal that only comes from hidden Wakanda. How Howard got some in the 1940s is never explained on screen."
+   ],
    "canon": "Marvel Studios",
    "badge": "CA:FA",
    "phase": "Phase 1",
@@ -894,7 +905,9 @@
    ],
    "plot": "Nick Fury brings six heroes together to stop Loki's alien invasion.",
    "plotHoles": [
-    "Loki's scepter turns out to hold the Mind Stone, yet S.H.I.E.L.D. studies it for years without anyone noticing."
+    "Loki's scepter turns out to hold the Mind Stone, yet S.H.I.E.L.D. studies it for years without anyone noticing.",
+    "Thor destroyed the Bifrost at the end of Thor, so he has no way to reach Earth. The film covers it with a single line from Loki about the 'dark energy' Odin must have used.",
+    "Loki falls into space at the end of Thor and turns up working for Thanos. How he survived and found him is never shown."
    ],
    "canon": "Marvel Studios",
    "badge": "A",
@@ -917,7 +930,8 @@
    "villains": [],
    "plot": "A shaken Tony loses everything to a terrorist called the Mandarin, who turns out to be a front.",
    "plotHoles": [
-    "Not one Avenger turns up while the President is kidnapped. The film never explains why."
+    "Not one Avenger turns up while the President is kidnapped. The film never explains why.",
+    "Tony has the shrapnel removed from his chest in one quick surgery after two films of it being impossible, and Extremis, which regrows limbs, is never used again, not even when Rhodey is paralysed in Civil War."
    ],
    "canon": "Marvel Studios",
    "badge": "IM3",
@@ -1020,7 +1034,9 @@
     "ultron"
    ],
    "plot": "Tony's peacekeeping AI decides the only way to bring peace is to wipe out humanity.",
-   "plotHoles": [],
+   "plotHoles": [
+    "Coulson is alive and rebuilding S.H.I.E.L.D. in Agents of S.H.I.E.L.D., and that show supplies the helicarrier Fury flies in. None of the Avengers ever learn he survived."
+   ],
    "canon": "Marvel Studios",
    "badge": "AAU",
    "phase": "Phase 2",
@@ -1257,7 +1273,9 @@
    ],
    "villains": [],
    "plot": "A Kree warrior with no past turns out to be an Air Force pilot from Earth.",
-   "plotHoles": [],
+   "plotHoles": [
+    "Carol leaves Fury a pager for emergencies, yet he never uses it during the alien invasion of New York in 2012 or Ultron in 2015, only as he turns to dust in 2018."
+   ],
    "canon": "Marvel Studios",
    "badge": "CM",
    "phase": "Phase 3",
@@ -1332,7 +1350,9 @@
     "dreykov"
    ],
    "plot": "Natasha confronts her Red Room past and the family she was raised with.",
-   "plotHoles": [],
+   "plotHoles": [
+    "Natasha has a sister, Yelena, and a whole 'family' from the Red Room, but neither Infinity War nor Endgame ever mentions them. Black Widow was made after both."
+   ],
    "canon": "Marvel Studios",
    "badge": "BW",
    "phase": "Phase 4",
@@ -1494,7 +1514,10 @@
     "kang"
    ],
    "plot": "The Lang and Pym families get trapped in the Quantum Realm with Kang.",
-   "plotHoles": [],
+   "plotHoles": [
+    "Kang the Conqueror is set up here and in Loki as the saga's main villain, then dropped: the next Avengers film went from The Kang Dynasty to Doomsday, and his story is left hanging.",
+    "Janet spent 30 years in the Quantum Realm, yet in Ant-Man and the Wasp and Endgame she never mentions its people, its cities or Kang. Quantumania makes her silence a plot point, but it doesn't match how she behaves in those films."
+   ],
    "canon": "Marvel Studios",
    "badge": "AMWQ",
    "phase": "Phase 5",
@@ -1700,7 +1723,9 @@
     "agatha"
    ],
    "plot": "A sitcom-perfect suburb hides a grieving witch's reality warp.",
-   "plotHoles": [],
+   "plotHoles": [
+    "Age of Ultron says HYDRA's experiments with the Mind Stone gave Wanda her powers. WandaVision reveals she was born with magic and the stone only amplified it."
+   ],
    "canon": "Marvel Studios",
    "badge": "WV",
    "phase": "Phase 4",
@@ -1746,7 +1771,9 @@
     "hwr"
    ],
    "plot": "The 2012 Loki variant is arrested by the TVA and ends up hunting himself.",
-   "plotHoles": [],
+   "plotHoles": [
+    "The TVA prunes anything that strays from the Sacred Timeline, and says the Avengers' time travel was meant to happen. But the branches the Time Heist left behind, like the 2014 one Thanos's army vanished from, are never pruned or explained."
+   ],
    "canon": "Marvel Studios",
    "badge": "LOKI",
    "phase": "Phase 4",
@@ -9791,6 +9818,688 @@
     "david03"
    ],
    "sets": []
+  }
+ ],
+ "artifacts": [
+  {
+   "id": "stone_space",
+   "name": "Space Stone",
+   "alias": "The Tesseract",
+   "color": "#4aa8ff",
+   "kind": "Infinity Stone",
+   "desc": "Lets its holder open portals anywhere in the universe. It spends most of the Infinity Saga on Earth, hidden in plain sight.",
+   "path": [
+    {
+     "universe": "sacred",
+     "year": 965,
+     "who": "Left on Earth by the Asgardians",
+     "place": "Tønsberg, Norway",
+     "yearApprox": true,
+     "titleRef": "t_catfa"
+    },
+    {
+     "universe": "sacred",
+     "year": 1942,
+     "who": "Red Skull takes it for HYDRA",
+     "place": "Tønsberg, Norway",
+     "holder": "red_skull",
+     "titleRef": "t_catfa"
+    },
+    {
+     "universe": "sacred",
+     "year": 1945,
+     "who": "Lost when the Valkyrie crashes; Howard Stark fishes it out of the ocean",
+     "place": "The Arctic",
+     "holder": "howard",
+     "titleRef": "t_catfa"
+    },
+    {
+     "universe": "sacred",
+     "year": 1970,
+     "who": "Stored by S.H.I.E.L.D.",
+     "place": "Camp Lehigh, New Jersey",
+     "titleRef": "t_endgame"
+    },
+    {
+     "universe": "sacred",
+     "year": 1989,
+     "who": "Hidden by Dr. Wendy Lawson (Mar-Vell) in her lab",
+     "place": "A cloaked lab in orbit",
+     "titleRef": "t_cm"
+    },
+    {
+     "universe": "sacred",
+     "year": 1995,
+     "who": "Swallowed by Goose, then coughed up for Nick Fury",
+     "place": "Project Pegasus",
+     "holder": "fury",
+     "titleRef": "t_cm"
+    },
+    {
+     "universe": "sacred",
+     "year": 2011,
+     "who": "Studied by Erik Selvig for S.H.I.E.L.D.",
+     "place": "Project Pegasus",
+     "holder": "fury",
+     "titleRef": "t_thor"
+    },
+    {
+     "universe": "sacred",
+     "year": 2012,
+     "who": "Stolen by Loki to open the portal over New York",
+     "place": "New York",
+     "holder": "loki",
+     "titleRef": "t_avengers",
+     "event": "s_avengers"
+    },
+    {
+     "universe": "sacred",
+     "year": 2012,
+     "who": "Taken home by Thor and locked in Odin's vault",
+     "place": "Asgard",
+     "holder": "thor",
+     "titleRef": "t_avengers"
+    },
+    {
+     "universe": "sacred",
+     "year": 2017,
+     "who": "Grabbed by Loki as Asgard falls",
+     "place": "Asgard",
+     "holder": "loki",
+     "titleRef": "t_ragnarok",
+     "event": "s_ragnarok"
+    },
+    {
+     "universe": "sacred",
+     "year": 2018,
+     "who": "Thanos crushes the Tesseract and takes the stone",
+     "place": "The Statesman",
+     "holder": "thanos",
+     "titleRef": "t_iw",
+     "event": "s_statesman"
+    },
+    {
+     "universe": "sacred",
+     "year": 2018,
+     "who": "Thanos destroys it, using the stones themselves",
+     "place": "The Garden",
+     "holder": "thanos",
+     "titleRef": "t_endgame",
+     "event": "s_garden",
+     "status": "destroyed"
+    },
+    {
+     "universe": "heist1970",
+     "year": 1970,
+     "who": "Time Heist: Tony takes the 1970 Tesseract; Steve later returns it",
+     "place": "Camp Lehigh, 1970",
+     "holder": "tony",
+     "titleRef": "t_endgame",
+     "event": "h70_tesseract",
+     "status": "borrowed"
+    },
+    {
+     "universe": "tva",
+     "year": 2012,
+     "who": "In the heist's chaos, 2012 Loki escapes with it, and the TVA steps in",
+     "place": "New York, 2012",
+     "holder": "loki",
+     "titleRef": "t_endgame",
+     "event": "tva_escape",
+     "status": "branch"
+    }
+   ]
+  },
+  {
+   "id": "stone_mind",
+   "name": "Mind Stone",
+   "alias": "Loki's sceptre",
+   "color": "#ffd23f",
+   "kind": "Infinity Stone",
+   "desc": "Controls minds and unlocks powers. It changes hands faster than any other stone and ends up giving Vision life.",
+   "path": [
+    {
+     "universe": "sacred",
+     "year": 2012,
+     "who": "Given to Loki by Thanos, inside the sceptre",
+     "place": "Sanctuary / New York",
+     "holder": "loki",
+     "titleRef": "t_avengers",
+     "event": "s_avengers"
+    },
+    {
+     "universe": "sacred",
+     "year": 2014,
+     "who": "Held by HYDRA's Baron Strucker, who uses it on the Maximoff twins",
+     "place": "Sokovia",
+     "titleRef": "t_catws"
+    },
+    {
+     "universe": "sacred",
+     "year": 2015,
+     "who": "Recovered by the Avengers; Tony and Bruce use it to build Ultron",
+     "place": "Avengers Tower",
+     "holder": "tony",
+     "titleRef": "t_aou",
+     "event": "s_ultron"
+    },
+    {
+     "universe": "sacred",
+     "year": 2015,
+     "who": "Set in Vision's forehead when he is born",
+     "place": "Avengers Tower",
+     "holder": "vision",
+     "titleRef": "t_aou"
+    },
+    {
+     "universe": "sacred",
+     "year": 2018,
+     "who": "Torn out of Vision's head by Thanos",
+     "place": "Wakanda",
+     "holder": "thanos",
+     "titleRef": "t_iw",
+     "event": "s_snap"
+    },
+    {
+     "universe": "sacred",
+     "year": 2018,
+     "who": "Thanos destroys it, using the stones themselves",
+     "place": "The Garden",
+     "holder": "thanos",
+     "titleRef": "t_endgame",
+     "event": "s_garden",
+     "status": "destroyed"
+    },
+    {
+     "universe": "tva",
+     "year": 2012,
+     "who": "Time Heist: Steve takes the 2012 sceptre from HYDRA agents and returns it later",
+     "place": "New York, 2012",
+     "holder": "steve",
+     "titleRef": "t_endgame",
+     "event": "ny12_caps",
+     "status": "borrowed"
+    }
+   ]
+  },
+  {
+   "id": "stone_reality",
+   "name": "Reality Stone",
+   "alias": "The Aether",
+   "color": "#ff3b3b",
+   "kind": "Infinity Stone",
+   "desc": "Rewrites matter and reality. As the liquid Aether it was hidden by Asgard, then handed to the Collector for safekeeping.",
+   "path": [
+    {
+     "universe": "sacred",
+     "year": -2990,
+     "who": "Hidden by Bor, King of Asgard, after he defeats Malekith",
+     "place": "Svartalfheim",
+     "yearApprox": true,
+     "titleRef": "t_tdw"
+    },
+    {
+     "universe": "sacred",
+     "year": 2013,
+     "who": "Absorbed by Jane Foster",
+     "place": "London",
+     "holder": "jane",
+     "titleRef": "t_tdw"
+    },
+    {
+     "universe": "sacred",
+     "year": 2013,
+     "who": "Pulled out by Malekith during the Convergence",
+     "place": "Greenwich, London",
+     "titleRef": "t_tdw",
+     "event": "s_dark_world"
+    },
+    {
+     "universe": "sacred",
+     "year": 2013,
+     "who": "Given to the Collector by Sif and Volstagg",
+     "place": "Knowhere",
+     "titleRef": "t_tdw"
+    },
+    {
+     "universe": "sacred",
+     "year": 2018,
+     "who": "Taken by Thanos, who fools the Guardians with an illusion",
+     "place": "Knowhere",
+     "holder": "thanos",
+     "titleRef": "t_iw"
+    },
+    {
+     "universe": "sacred",
+     "year": 2018,
+     "who": "Thanos destroys it, using the stones themselves",
+     "place": "The Garden",
+     "holder": "thanos",
+     "titleRef": "t_endgame",
+     "event": "s_garden",
+     "status": "destroyed"
+    },
+    {
+     "universe": "heist2013",
+     "year": 2013,
+     "who": "Time Heist: Rocket draws it out of Jane; Steve returns it",
+     "place": "Asgard, 2013",
+     "holder": "rocket",
+     "titleRef": "t_endgame",
+     "event": "h13_aether",
+     "status": "borrowed"
+    }
+   ]
+  },
+  {
+   "id": "stone_power",
+   "name": "Power Stone",
+   "alias": "The Orb",
+   "color": "#b05cff",
+   "kind": "Infinity Stone",
+   "desc": "Raw destructive power that kills most people who touch it. Sealed in the Orb in a vault on Morag.",
+   "path": [
+    {
+     "universe": "sacred",
+     "year": 2014,
+     "who": "Stolen from its vault by Peter Quill",
+     "place": "Morag",
+     "holder": "quill",
+     "titleRef": "t_gotg"
+    },
+    {
+     "universe": "sacred",
+     "year": 2014,
+     "who": "Taken by Ronan, who tries to wipe out Xandar",
+     "place": "Xandar",
+     "holder": "ronan",
+     "titleRef": "t_gotg",
+     "event": "s_xandar"
+    },
+    {
+     "universe": "sacred",
+     "year": 2014,
+     "who": "The Guardians share its power, and the Nova Corps lock it away",
+     "place": "Xandar",
+     "holder": "quill",
+     "titleRef": "t_gotg"
+    },
+    {
+     "universe": "sacred",
+     "year": 2018,
+     "who": "Taken by Thanos, who devastates Xandar to get it",
+     "place": "Xandar",
+     "holder": "thanos",
+     "titleRef": "t_iw"
+    },
+    {
+     "universe": "sacred",
+     "year": 2018,
+     "who": "Thanos destroys it, using the stones themselves",
+     "place": "The Garden",
+     "holder": "thanos",
+     "titleRef": "t_endgame",
+     "event": "s_garden",
+     "status": "destroyed"
+    },
+    {
+     "universe": "thanos2014",
+     "year": 2014,
+     "who": "Time Heist: Rhodey and Nebula take it before Quill arrives; Steve returns it",
+     "place": "Morag, 2014",
+     "holder": "rhodey",
+     "titleRef": "t_endgame",
+     "event": "t14_morag",
+     "status": "borrowed"
+    }
+   ]
+  },
+  {
+   "id": "stone_time",
+   "name": "Time Stone",
+   "alias": "The Eye of Agamotto",
+   "color": "#3cff8a",
+   "kind": "Infinity Stone",
+   "desc": "Turns time backwards and forwards. Guarded by the Masters of the Mystic Arts at Kamar-Taj.",
+   "path": [
+    {
+     "universe": "sacred",
+     "year": 2016,
+     "who": "Guarded by the Ancient One",
+     "place": "Kamar-Taj, Nepal",
+     "yearApprox": true,
+     "holder": "ancient_one",
+     "titleRef": "t_ds"
+    },
+    {
+     "universe": "sacred",
+     "year": 2016,
+     "who": "Used by Stephen Strange to trap Dormammu in a time loop",
+     "place": "Hong Kong / the Dark Dimension",
+     "holder": "strange",
+     "titleRef": "t_ds",
+     "event": "s_strange"
+    },
+    {
+     "universe": "sacred",
+     "year": 2018,
+     "who": "Handed to Thanos by Strange to save Tony, after seeing the one future where they win",
+     "place": "Titan",
+     "holder": "thanos",
+     "titleRef": "t_iw"
+    },
+    {
+     "universe": "sacred",
+     "year": 2018,
+     "who": "Thanos destroys it, using the stones themselves",
+     "place": "The Garden",
+     "holder": "thanos",
+     "titleRef": "t_endgame",
+     "event": "s_garden",
+     "status": "destroyed"
+    },
+    {
+     "universe": "tva",
+     "year": 2012,
+     "who": "Time Heist: the Ancient One gives it to Bruce, who promises to return it",
+     "place": "New York, 2012",
+     "holder": "ancient_one",
+     "titleRef": "t_endgame",
+     "event": "ny12_time",
+     "status": "borrowed"
+    }
+   ]
+  },
+  {
+   "id": "stone_soul",
+   "name": "Soul Stone",
+   "alias": "Vormir's stone",
+   "color": "#ff9d3c",
+   "kind": "Infinity Stone",
+   "desc": "Can only be taken by sacrificing someone you love. Red Skull guards it on Vormir after the Tesseract banishes him there.",
+   "path": [
+    {
+     "universe": "sacred",
+     "year": 1945,
+     "who": "Guarded by Red Skull, the Stonekeeper",
+     "place": "Vormir",
+     "yearApprox": true,
+     "holder": "red_skull",
+     "titleRef": "t_iw"
+    },
+    {
+     "universe": "sacred",
+     "year": 2018,
+     "who": "Thanos sacrifices Gamora to take it",
+     "place": "Vormir",
+     "holder": "thanos",
+     "titleRef": "t_iw",
+     "event": "s_vormir"
+    },
+    {
+     "universe": "sacred",
+     "year": 2018,
+     "who": "Thanos destroys it, using the stones themselves",
+     "place": "The Garden",
+     "holder": "thanos",
+     "titleRef": "t_endgame",
+     "event": "s_garden",
+     "status": "destroyed"
+    },
+    {
+     "universe": "thanos2014",
+     "year": 2014,
+     "who": "Time Heist: Natasha gives her life so Clint can take it; Steve returns it",
+     "place": "Vormir, 2014",
+     "holder": "clint",
+     "titleRef": "t_endgame",
+     "event": "t14_vormir",
+     "status": "borrowed"
+    }
+   ]
+  }
+ ],
+ "returns": [
+  {
+   "character": "loki",
+   "year": 2012,
+   "kind": "variant",
+   "how": "A 2012 Loki, who slipped away during the Time Heist, is arrested by the TVA. He's the Loki of the Loki series, not the one Thanos killed.",
+   "universe": "tva",
+   "titleRef": "t_loki1",
+   "event": "tva_escape"
+  },
+  {
+   "character": "gamora",
+   "year": 2023,
+   "kind": "variant",
+   "how": "Gamora from 2014 comes forward with Thanos's army and stays. She never met Quill, so she isn't the Gamora he lost.",
+   "universe": "sacred",
+   "titleRef": "t_endgame",
+   "event": "s_battle_earth"
+  },
+  {
+   "character": "thanos",
+   "year": 2023,
+   "kind": "variant",
+   "how": "Thanos from 2014 follows the Avengers through time and attacks in 2023, until Tony's snap dusts him.",
+   "universe": "sacred",
+   "titleRef": "t_endgame",
+   "event": "s_battle_earth"
+  },
+  {
+   "character": "vision",
+   "year": 2023,
+   "kind": "rebuilt",
+   "how": "S.W.O.R.D. rebuilds his body as the White Vision. Wanda's Vision passes him his memories, and he flies off.",
+   "universe": "sacred",
+   "titleRef": "t_wandavision"
+  },
+  {
+   "character": "groot",
+   "year": 2014,
+   "kind": "regrew",
+   "how": "A cutting from Groot grows into Baby Groot: a new Groot, not the same one.",
+   "universe": "sacred",
+   "titleRef": "t_gotg"
+  },
+  {
+   "character": "coulson",
+   "year": 2013,
+   "kind": "revived",
+   "how": "Brought back with alien blood in Agents of S.H.I.E.L.D., a TV series this map doesn't include and whose place in canon is debated.",
+   "universe": "sacred"
+  },
+  {
+   "character": "heimdall",
+   "year": 2025,
+   "kind": "afterlife",
+   "how": "Seen in Valhalla, the warriors' afterlife, at the end of Thor: Love and Thunder.",
+   "universe": "sacred",
+   "titleRef": "t_lat"
+  },
+  {
+   "character": "jane",
+   "year": 2025,
+   "kind": "afterlife",
+   "how": "Arrives in Valhalla, welcomed by Heimdall, in the end-credits scene.",
+   "universe": "sacred",
+   "titleRef": "t_lat"
+  },
+  {
+   "character": "agatha",
+   "year": 2026,
+   "kind": "ghost",
+   "how": "Comes back as a ghost and stays at Billy's side.",
+   "universe": "sacred",
+   "titleRef": "t_agatha"
+  },
+  {
+   "character": "pietro",
+   "year": 2023,
+   "kind": "fake",
+   "how": "A 'Pietro' shows up in Westview, but he's a local man, Ralph Bohner, under Agatha's spell.",
+   "universe": "sacred",
+   "titleRef": "t_wandavision"
+  },
+  {
+   "character": "tony",
+   "year": 2026,
+   "kind": "fake",
+   "how": "Doctor Doom has Tony Stark's face, but he isn't Tony.",
+   "universe": "sacred",
+   "titleRef": "t_doomsday"
+  },
+  {
+   "character": "kang",
+   "year": 1868,
+   "kind": "variant",
+   "how": "Kang has endless variants. Victor Timely, a 19th-century inventor, is one of them.",
+   "universe": "sacred",
+   "titleRef": "t_loki2"
+  },
+  {
+   "character": "ancient_one",
+   "year": 2012,
+   "kind": "past",
+   "how": "Bruce meets her in 2012 during the Time Heist and talks her into lending the Time Stone.",
+   "universe": "tva",
+   "titleRef": "t_endgame",
+   "event": "ny12_time"
+  },
+  {
+   "character": "frigga",
+   "year": 2013,
+   "kind": "past",
+   "how": "Thor meets her in 2013 on the Time Heist, on the day she dies.",
+   "universe": "heist2013",
+   "titleRef": "t_endgame",
+   "event": "h13_frigga"
+  },
+  {
+   "character": "peggy",
+   "year": 1949,
+   "kind": "past",
+   "how": "Steve goes back in time to live his life with her.",
+   "universe": "stevepeggy",
+   "titleRef": "t_endgame"
+  },
+  {
+   "character": "quill",
+   "year": 2023,
+   "kind": "blip",
+   "how": "Dusted by Thanos's snap in 2018, brought back by the Hulk's snap five years later.",
+   "universe": "sacred",
+   "titleRef": "t_endgame",
+   "event": "s_blip_return"
+  },
+  {
+   "character": "strange",
+   "year": 2023,
+   "kind": "blip",
+   "how": "Dusted by Thanos's snap in 2018, brought back by the Hulk's snap five years later.",
+   "universe": "sacred",
+   "titleRef": "t_endgame",
+   "event": "s_blip_return"
+  },
+  {
+   "character": "peter",
+   "year": 2023,
+   "kind": "blip",
+   "how": "Dusted by Thanos's snap in 2018, brought back by the Hulk's snap five years later.",
+   "universe": "sacred",
+   "titleRef": "t_endgame",
+   "event": "s_blip_return"
+  },
+  {
+   "character": "wanda",
+   "year": 2023,
+   "kind": "blip",
+   "how": "Dusted by Thanos's snap in 2018, brought back by the Hulk's snap five years later.",
+   "universe": "sacred",
+   "titleRef": "t_endgame",
+   "event": "s_blip_return"
+  },
+  {
+   "character": "tchalla",
+   "year": 2023,
+   "kind": "blip",
+   "how": "Dusted by Thanos's snap in 2018, brought back by the Hulk's snap five years later.",
+   "universe": "sacred",
+   "titleRef": "t_endgame",
+   "event": "s_blip_return"
+  },
+  {
+   "character": "bucky",
+   "year": 2023,
+   "kind": "blip",
+   "how": "Dusted by Thanos's snap in 2018, brought back by the Hulk's snap five years later.",
+   "universe": "sacred",
+   "titleRef": "t_endgame",
+   "event": "s_blip_return"
+  },
+  {
+   "character": "sam",
+   "year": 2023,
+   "kind": "blip",
+   "how": "Dusted by Thanos's snap in 2018, brought back by the Hulk's snap five years later.",
+   "universe": "sacred",
+   "titleRef": "t_endgame",
+   "event": "s_blip_return"
+  },
+  {
+   "character": "fury",
+   "year": 2023,
+   "kind": "blip",
+   "how": "Dusted by Thanos's snap in 2018, brought back by the Hulk's snap five years later.",
+   "universe": "sacred",
+   "titleRef": "t_endgame",
+   "event": "s_blip_return"
+  },
+  {
+   "character": "shuri",
+   "year": 2023,
+   "kind": "blip",
+   "how": "Dusted by Thanos's snap in 2018, brought back by the Hulk's snap five years later.",
+   "universe": "sacred",
+   "titleRef": "t_endgame",
+   "event": "s_blip_return"
+  },
+  {
+   "character": "hope",
+   "year": 2023,
+   "kind": "blip",
+   "how": "Dusted by Thanos's snap in 2018, brought back by the Hulk's snap five years later.",
+   "universe": "sacred",
+   "titleRef": "t_endgame",
+   "event": "s_blip_return"
+  },
+  {
+   "character": "hank",
+   "year": 2023,
+   "kind": "blip",
+   "how": "Dusted by Thanos's snap in 2018, brought back by the Hulk's snap five years later.",
+   "universe": "sacred",
+   "titleRef": "t_endgame",
+   "event": "s_blip_return"
+  },
+  {
+   "character": "janet",
+   "year": 2023,
+   "kind": "blip",
+   "how": "Dusted by Thanos's snap in 2018, brought back by the Hulk's snap five years later.",
+   "universe": "sacred",
+   "titleRef": "t_endgame",
+   "event": "s_blip_return"
+  },
+  {
+   "character": "baby_groot",
+   "year": 2023,
+   "kind": "blip",
+   "how": "Dusted by Thanos's snap in 2018, brought back by the Hulk's snap five years later.",
+   "universe": "sacred",
+   "titleRef": "t_endgame",
+   "event": "s_blip_return"
   }
  ]
 }
