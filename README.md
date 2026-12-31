@@ -1,15 +1,23 @@
-# CANONBALL · Multiverse Monitor
+# CANONBALL · Marvel Multiverse Timeline
 
-An unofficial, open-source fan simulator of the screen multiverse. Every universe is a glowing
-main line on a retro bureaucratic monitor, and every branch reality peels off it. **Change the past**
-(send someone back, drop someone in, or remove them) and watch the timelines branch, drift towards the
-red line, and become Nexus events.
+An unofficial, open-source fan map of every Marvel screen universe, in a retro TVA-monitor style.
 
-- **32 universes, 97 films and series, 190+ characters and 160+ events** from one editable data file
-- Time travel that follows the later films' rules: changes make **branches**, there's **no grandfather paradox**, and travellers leave **variants** behind
-- **TVA mode**: branches past the red line become Nexus events and get pruned unless you anchor them
-- A **plot holes** section, the **Data Studio** (a right-click editor for the data), an FAQ and discussion threads
-- Works on phones and laptops, with no build step and no dependencies
+**The Explorer** (the home page) shows each universe as a line on a metro-style map. The Sacred
+Timeline glows, and branch realities peel off it where they diverge.
+
+- **Story order or release order**, with MCU phases and sagas in release order
+- **Trace a character**: pick Peter Parker, Loki, Wolverine… and their path lights up across every universe
+- Click any title for its details, heroes and villains, and **plot holes**. Everything links to everything else
+- A **plot holes** drawer with every continuity snag in one place, and a countdown to the next release
+- Search (press `/`), shareable links for every view, an FAQ and discussion threads
+
+**What if…?** (`/whatif/`) is the time-travel simulator: **change the past** (send someone back, drop
+someone in, or remove them) and watch the timelines branch, drift towards the red line and become
+Nexus events. It follows the later films' rules: changes make **branches**, there's **no grandfather
+paradox**, and travellers leave **variants** behind.
+
+All of it comes from one editable data file (**32 universes, 99 films and series, 190+ characters,
+160+ events**), with no build step and no dependencies.
 
 > Fan project. Not affiliated with or endorsed by Marvel, Disney, Sony Pictures, 20th Century Studios,
 > New Line or Universal. Names and titles are trademarks of their owners. No official artwork,
@@ -24,7 +32,7 @@ python server.py          # then open http://127.0.0.1:8765
 ```
 
 With `server.py` running, the **Data Studio** (`/editor/`) saves straight into `data/multiverse.json`,
-keeps the last 40 versions in `data/backups/`, and any open simulator tab reloads by itself.
+keeps the last 40 versions in `data/backups/`, and any open Explorer or What-If tab reloads by itself.
 Any other static server works too (`python -m http.server`), but then the Studio downloads the file
 instead of saving it.
 
@@ -32,10 +40,12 @@ instead of saving it.
 
 | Path | What it is |
 | --- | --- |
-| `index.html`, `style.css`, `app.js` | The simulator: map, panels, inspector, scenarios |
+| `index.html`, `explorer.css`, `explorer.js` | The Explorer: the timeline map, filters, trace, detail panel, plot holes |
+| `whatif/index.html`, `style.css`, `app.js` | The What-If simulator: map, panels, inspector, scenarios |
 | `engine.js` | Time-travel engine: simulates a universe given a list of changes |
-| `data.js` | Loads, normalises and validates the data file (shared with the Studio) |
-| `community.js`, `config.js` | FAQ and discussion panel, and your site settings |
+| `data.js` | Loads, normalises and validates the data file (shared by every page) |
+| `art.js` | Generated covers, crests and portraits (shared by every page) |
+| `community.js`, `community.css`, `config.js` | FAQ and discussion panel, and your site settings |
 | `data/multiverse.json` | **All** universes, titles, characters and events |
 | `data/faq.json` | The FAQ |
 | `editor/` | The Data Studio |

@@ -6,11 +6,19 @@
       "items": [
         {
           "q": "What is Canonball?",
-          "a": "A fan-made multiverse monitor. Every universe from the films and series is a glowing main line, and each branch reality peels off it. You can change the past (send someone back in time, drop a new person in, or remove someone) and watch the timelines branch.\n\nIt's an unofficial, open-source fan project. It isn't affiliated with or endorsed by Marvel, Disney, Sony or any studio."
+          "a": "A fan-made map of every Marvel screen universe. The **Explorer** (the home page) draws each universe as a line: the Sacred Timeline glows, and branch realities peel off it where they split. Click any title for its details, characters and plot holes.\n\nThe **What if…?** page is a time-travel simulator: change the past (send someone back, drop a new person in, or remove someone) and watch the timelines branch.\n\nIt's an unofficial, open-source fan project. It isn't affiliated with or endorsed by Marvel, Disney, Sony or any studio."
+        },
+        {
+          "q": "What's the difference between story order and release order?",
+          "a": "**Story order** puts each title where its story happens in its own universe. Universes don't share a calendar, so each line keeps its own order, and branches split off at the year they diverge.\n\n**Release order** puts everything on one shared calendar of release dates, with the MCU's phases and sagas shaded behind it. Titles that aren't out yet have dashed markers."
+        },
+        {
+          "q": "How do I follow one character across universes?",
+          "a": "Pick them in **Trace** (under the search bar), or open a character and press **Trace on map**. Every title they appear in lights up, numbered in the current order, including their variants in other universes. Use ◂ ▸ in the trace bar to step through them."
         },
         {
           "q": "How do I change the past?",
-          "a": "Press **Change the past** at the top, or tap any marker on the map and pick **Send back**, **Drop in** or **Remove**. Choose who, when and which timeline. The preview tells you what will change before you commit."
+          "a": "Open **What if…?** (top right, or the button on any title, universe or character). There, press **Change the past**, or tap any marker on the map and pick **Send back**, **Drop in** or **Remove**. Choose who, when and which timeline. The preview tells you what will change before you commit."
         },
         {
           "q": "Is anything I do saved? Can other people see it?",
@@ -52,7 +60,7 @@
         },
         {
           "q": "I found a mistake. How do I fix it?",
-          "a": "Open the **Data Studio** (the ✎ button in the TVA tab). Right-click to add or change movies, timelines, characters and events, then save. On the hosted site, saving downloads a new `multiverse.json`. Put it in your fork and open a pull request. You can also use **Report a mistake** in the Discuss panel."
+          "a": "Open the **Data Studio** (the link at the bottom of the Explorer). Right-click to add or change movies, timelines, characters and events, then save. On the hosted site, saving downloads a new `multiverse.json`. Put it in your fork and open a pull request. You can also use **Report a mistake** in the Discuss panel."
         },
         {
           "q": "What counts as a plot hole here?",

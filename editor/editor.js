@@ -776,6 +776,7 @@
     id: (value, type) => `<div class="fld"><label>ID</label><input data-id-field="${type}" value="${esc(value)}" spellcheck="false"/><div class="help">Used in links between items. Renaming updates every reference.</div></div>`,
     area: (path, label, value, o = {}) => `<div class="fld wide"><label>${esc(label)}</label><textarea data-path="${esc(path)}" data-type="str" rows="${o.rows || 3}" ${o.ph ? `placeholder="${esc(o.ph)}"` : ""}>${esc(value ?? "")}</textarea>${o.help ? `<div class="help">${esc(o.help)}</div>` : ""}</div>`,
     num: (path, label, value, o = {}) => `<div class="fld"><label>${esc(label)}</label><input type="number" data-path="${esc(path)}" data-type="num" value="${value ?? ""}" ${o.ph ? `placeholder="${esc(o.ph)}"` : ""}/>${o.help ? `<div class="help">${esc(o.help)}</div>` : ""}</div>`,
+    dec: (path, label, value, o = {}) => `<div class="fld"><label>${esc(label)}</label><input type="number" step="any" data-path="${esc(path)}" data-type="dec" value="${value ?? ""}" ${o.ph ? `placeholder="${esc(o.ph)}"` : ""}/>${o.help ? `<div class="help">${esc(o.help)}</div>` : ""}</div>`,
     check: (path, label, value) => `<div class="fld"><label class="chk"><input type="checkbox" data-path="${esc(path)}" data-type="bool" ${value ? "checked" : ""}/> ${esc(label)}</label></div>`,
     select: (path, label, value, options, o = {}) => `<div class="fld${o.wide ? " wide" : ""}"><label>${esc(label)}</label><select data-path="${esc(path)}" data-type="${o.type || "str"}" ${o.rerender ? 'data-rerender="1"' : ""}>${options.map(([v, l]) => `<option value="${esc(v)}" ${String(v) === String(value ?? "") ? "selected" : ""}>${esc(l)}</option>`).join("")}</select>${o.help ? `<div class="help">${esc(o.help)}</div>` : ""}</div>`,
     color: (path, label, value) => `<div class="fld"><label>${esc(label)}</label><input type="color" data-path="${esc(path)}" data-type="str" value="${esc(value || "#ffb347")}"/></div>`,
@@ -862,7 +863,8 @@
         ${F.select("kind", "Kind", u.kind, D.KINDS.map((k) => [k, KIND_LABEL[k]]), { rerender: true, help: "Sacred = the main canon line. Reality = a separate universe. Branch = splits off another timeline." })}
         ${F.color("color", "Line colour", u.color)}
         ${F.text("designation", "Designation", u.designation, { ph: "e.g. Earth-616" })}
-        ${F.text("franchise", "Franchise / group", u.franchise, { ph: "e.g. Marvel Cinematic Universe" })}
+        ${F.text("franchise", "Franchise", u.franchise, { ph: "e.g. Marvel Cinematic Universe" })}
+        ${F.text("group", "Explorer group", u.group, { list: "dl-groups", ph: "e.g. MCU, Spider-Man, X-Men", help: "The filter chip this universe appears under on the Explorer." })}<datalist id="dl-groups">${[...new Set(doc.universes.map((x) => x.group).filter(Boolean))].map((g) => `<option value="${esc(g)}"></option>`).join("")}</datalist>
         ${F.text("studio", "Studio", u.studio)}
         ${branch ? F.select("parent", "Branches off", u.parent || "", [["", "— pick —"], ...doc.universes.filter((x) => x.id !== u.id).map((x) => [x.id, x.name])], { rerender: true }) : ""}
         ${branch ? F.num("divergeYear", "Splits off in", u.divergeYear, { help: "Everything before this year is inherited from the parent." }) : ""}
@@ -897,6 +899,9 @@
         ${F.select("kind", "Kind", t.kind, D.TITLE_KINDS.map((k) => [k, TITLE_KIND_LABEL[k]]), { rerender: true })}
         ${F.text("released", "Released", t.released, { ph: "YYYY-MM-DD" })}
         ${F.text("setYear", "Set in", t.setYear, { ph: "e.g. 2012, or 1943–1945" })}
+        ${F.dec("storyYear", "Story-order position (optional)", t.storyYear, { ph: String(D.storyKey({ ...t, storyYear: null })), help: "Where the Explorer puts it in story order. Empty = the first year in “Set in”. Decimals break ties, e.g. 2018.5 comes after 2018." })}
+        ${F.text("phase", "Phase (optional)", t.phase, { list: "dl-phases", ph: "e.g. Phase 4" })}<datalist id="dl-phases">${[...new Set(doc.titles.map((x) => x.phase).filter(Boolean))].sort().map((g) => `<option value="${esc(g)}"></option>`).join("")}</datalist>
+        ${F.text("saga", "Saga (optional)", t.saga, { list: "dl-sagas", ph: "e.g. Multiverse Saga" })}<datalist id="dl-sagas">${[...new Set(doc.titles.map((x) => x.saga).filter(Boolean))].map((g) => `<option value="${esc(g)}"></option>`).join("")}</datalist>
         ${F.text("creators", "Director / showrunner", t.creators)}
         ${F.text("badge", "Badge letters (max 6)", t.badge, { help: "The site draws an original badge from these letters instead of using official logos." })}
         ${F.text("image", "Cover art (optional)", t.image, { ph: "images/titles/… or https://…", help: "Only fan art you made or openly licensed art (CC0 / CC BY). Never official posters, logos, stills or promo images. Leave empty to use the generated cover." })}
@@ -1307,6 +1312,7 @@
   function parseVal(el) {
     const t = el.dataset.type;
     if (t === "bool") return el.checked;
+    if (t === "dec") return el.value === "" || !Number.isFinite(Number(el.value)) ? null : Math.round(Number(el.value) * 100) / 100;
     if (t === "num") return el.value === "" || !Number.isFinite(Number(el.value)) ? null : Math.round(Number(el.value));
     return el.value;
   }

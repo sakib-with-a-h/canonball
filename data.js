@@ -18,6 +18,7 @@
     const s = str(v, 600).trim();
     return /^https:\/\/[^\s"'<>]+$/i.test(s) || /^images\/[\w\-./]+\.(png|jpe?g|webp|svg|gif|avif)$/i.test(s) ? s : "";
   };
+  const numf = (v) => (v === "" || v == null || !Number.isFinite(Number(v)) ? null : Math.round(Number(v) * 100) / 100);
   const num = (v) => (v === "" || v == null || !Number.isFinite(Number(v)) ? null : Math.round(Number(v)));
   const arr = (v) => (Array.isArray(v) ? v : []);
   const ids = (v) => arr(v).filter((x) => typeof x === "string" && x);
@@ -68,6 +69,7 @@
         name: str(u.name || u.id, 200),
         designation: str(u.designation, 120),
         franchise: str(u.franchise, 200),
+        group: str(u.group, 60),
         studio: str(u.studio, 200),
         kind: KINDS.includes(u.kind) ? u.kind : "reality",
         parent: typeof u.parent === "string" && u.parent ? u.parent : null,
@@ -90,6 +92,9 @@
         kind: TITLE_KINDS.includes(t.kind) ? t.kind : "film",
         released: str(t.released, 40),
         setYear: str(t.setYear, 200),
+        storyYear: numf(t.storyYear),
+        phase: str(t.phase, 40),
+        saga: str(t.saga, 60),
         creators: str(t.creators, 300),
         heroes: ids(t.heroes),
         villains: ids(t.villains),
@@ -342,6 +347,15 @@
     return out;
   }
 
+  /** Where a title sits in story order: its storyYear if set, else the first year in its setting, else its release year. */
+  function storyKey(t) {
+    if (t.storyYear != null) return t.storyYear;
+    const m = /(\d{1,4})\s*(BC)?/i.exec(t.setYear || "");
+    if (m) return m[2] ? -Number(m[1]) : Number(m[1]);
+    const r = parseInt(t.released, 10);
+    return Number.isFinite(r) ? r : 9999;
+  }
+
   function slug(s) {
     return String(s || "item")
       .toLowerCase()
@@ -373,5 +387,5 @@
     return normalize(raw);
   }
 
-  CB.data = { FORMAT, KINDS, TITLE_KINDS, ROLES, normalize, index, validate, slug, uniqueId, fetchDoc, CHANNEL: "canonball-data" };
+  CB.data = { FORMAT, KINDS, TITLE_KINDS, ROLES, normalize, index, validate, storyKey, slug, uniqueId, fetchDoc, CHANNEL: "canonball-data" };
 })();

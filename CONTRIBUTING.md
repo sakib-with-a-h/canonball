@@ -20,15 +20,21 @@ CI runs `node tools/validate.mjs` on every pull request. You can run it yourself
 - **On-screen first.** Use dates shown or stated on screen. If sources disagree, pick the best-supported
   year, tick *approximate year*, and add the disagreement as a plot hole.
 - **Plot holes** should be specific and checkable ("X happens in 2016 but Y says 2015"), not opinions.
-- **No leaks or rumours.** Only released material.
+- **No leaks or rumours.** An upcoming title can go in once the studio has officially dated it. Leave
+  its cast and plot empty (or say they're unconfirmed) until they're official.
+- **Story order:** the Explorer sorts by the first year in *Set in*. When that's misleading (a prologue
+  in 1943, a story in 2011), fill in *Story-order position*; decimals break ties (2018.5 comes after 2018).
+- **Groups and phases:** every universe needs an *Explorer group* (its filter chip). MCU titles get
+  their official *Phase* and *Saga*.
 - **Images:** see `images/README.md`. Never official posters, logos, stills, screenshots or promo art.
   The site generates its own covers and portraits, so images are always optional.
 
 ## Change the code
 
 - No build step and no dependencies: plain HTML, CSS and JavaScript (classic scripts on `window.CB`).
+- The Explorer is `explorer.js`; the What-If simulator is `app.js`; both draw their art with `art.js`.
 - `engine.js` holds the time-travel rules. If you change them, test the five built-in scenarios
-  (TVA tab → Try a scenario) and check that the Studio's checks still pass.
+  (What-If page → TVA tab → Try a scenario) and check that the Studio's checks still pass.
 - Test at phone width (375 px) and laptop width (1280 px or more).
 - Keep pull requests focused, one change per pull request.
 

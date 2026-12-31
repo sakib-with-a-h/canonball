@@ -4,7 +4,7 @@
  "meta": {
   "title": "The Marvel Multiverse",
   "subtitle": "Sacred Timeline, branches and every screen universe",
-  "updated": "2026-12-31",
+  "updated": "2027-01-01",
   "disclaimer": "Unofficial fan project. Not affiliated with or endorsed by Marvel, Disney, Sony Pictures, 20th Century Studios, New Line or Universal. Names and titles are trademarks of their owners. All summaries are original, and no official artwork, posters or logos are used: the badges are generated.",
   "notes": "Years marked 'c.' are approximate: the in-universe year isn't firmly established, or the setting follows release dates. Universes don't share a calendar.",
   "sources": [
@@ -27,6 +27,18 @@
    {
     "label": "GamesRadar: Netflix shows added to the official MCU timeline",
     "url": "https://www.gamesradar.com/marvel-netflix-canon-mcu-daredevil-jessica-jones"
+   },
+   {
+    "label": "Wikipedia: Avengers: Secret Wars",
+    "url": "https://en.wikipedia.org/wiki/Avengers:_Secret_Wars"
+   },
+   {
+    "label": "Wikipedia: Marvel Cinematic Universe: Phase Six",
+    "url": "https://en.wikipedia.org/wiki/Marvel_Cinematic_Universe:_Phase_Six"
+   },
+   {
+    "label": "Wikipedia: Spider-Man: Beyond the Spider-Verse",
+    "url": "https://en.wikipedia.org/wiki/Spider-Man:_Beyond_the_Spider-Verse"
    }
   ]
  },
@@ -103,7 +115,8 @@
     "Endgame and Loki explain time travel differently. In Endgame, the Hulk says changing the past can't change your future. In Loki, the TVA says the heist was 'meant to happen' on the Sacred Timeline. Old Steve on the bench fits neither cleanly.",
     "Nick Fury's Big Week (Iron Man 2, The Incredible Hulk and Thor all within one week in 2011) is only confirmed by a tie-in comic and the official timeline, not by the films themselves.",
     "Spider-Man: Homecoming's 'Eight Years Later' title card, placed right after the 2012 Battle of New York, would put Homecoming in 2020. Every other source puts it in 2016."
-   ]
+   ],
+   "group": "MCU"
   },
   {
    "id": "tva",
@@ -124,7 +137,8 @@
    "canon": "Loki seasons 1–2 and Avengers: Doomsday.",
    "plotHoles": [
     "Events at the TVA happen 'outside time', so they have no real year. On this map they are grouped at the moment of the branch."
-   ]
+   ],
+   "group": "MCU"
   },
   {
    "id": "thanos2014",
@@ -143,7 +157,8 @@
    "canon": "Avengers: Endgame. Steve returns the Power Stone to Morag in 2014, but nobody can return Thanos, Gamora and Nebula.",
    "plotHoles": [
     "Endgame never shows what happens to this branch without Thanos."
-   ]
+   ],
+   "group": "MCU"
   },
   {
    "id": "stevepeggy",
@@ -162,7 +177,8 @@
    "canon": "Avengers: Endgame and Avengers: Doomsday. The year is approximate: Endgame only shows the couple's dance.",
    "plotHoles": [
     "Endgame's directors and writers gave different answers on whether Steve lived on the Sacred Timeline or in a branch. Doomsday finally settles it: a branch the TVA came after."
-   ]
+   ],
+   "group": "MCU"
   },
   {
    "id": "wi_carter",
@@ -181,7 +197,8 @@
    "nowYear": null,
    "summary": "Peggy Carter takes the super-soldier serum instead of Steve Rogers and becomes Captain Carter.",
    "canon": "What If…? season 1, episode 1.",
-   "plotHoles": []
+   "plotHoles": [],
+   "group": "What If…?"
   },
   {
    "id": "wi_tchalla",
@@ -198,7 +215,8 @@
    "nowYear": null,
    "summary": "Yondu's Ravagers abduct the young T'Challa instead of Peter Quill. T'Challa grows up to become a famous, big-hearted Star-Lord.",
    "canon": "What If…? season 1, episode 2.",
-   "plotHoles": []
+   "plotHoles": [],
+   "group": "What If…?"
   },
   {
    "id": "wi_hunt",
@@ -215,7 +233,8 @@
    "nowYear": null,
    "summary": "Grieving his daughter Hope, Hank Pym hunts down the Avengers candidates during Nick Fury's Big Week, leaving Earth with nobody to stop Loki.",
    "canon": "What If…? season 1, episode 3.",
-   "plotHoles": []
+   "plotHoles": [],
+   "group": "What If…?"
   },
   {
    "id": "wi_strange",
@@ -232,7 +251,8 @@
    "nowYear": null,
    "summary": "Christine Palmer dies in Stephen Strange's car crash. He masters the mystic arts only to undo it, and his obsession destroys his universe.",
    "canon": "What If…? season 1, episode 4.",
-   "plotHoles": []
+   "plotHoles": [],
+   "group": "What If…?"
   },
   {
    "id": "wi_zombies",
@@ -249,7 +269,8 @@
    "nowYear": null,
    "summary": "Janet van Dyne comes back from the Quantum Realm carrying a quantum virus, and the outbreak turns most of Earth's heroes into zombies.",
    "canon": "What If…? season 1, episode 5, continued in Marvel Zombies (2025).",
-   "plotHoles": []
+   "plotHoles": [],
+   "group": "What If…?"
   },
   {
    "id": "wi_killmonger",
@@ -266,7 +287,8 @@
    "nowYear": null,
    "summary": "N'Jadaka (Killmonger) saves Tony Stark from the 2008 Afghanistan ambush and uses Tony's trust to manipulate his way onto Wakanda's throne.",
    "canon": "What If…? season 1, episode 6.",
-   "plotHoles": []
+   "plotHoles": [],
+   "group": "What If…?"
   },
   {
    "id": "wi_party",
@@ -283,7 +305,8 @@
    "nowYear": null,
    "summary": "Odin never adopts Loki, so Thor grows up an only child and turns into a carefree party prince.",
    "canon": "What If…? season 1, episode 7.",
-   "plotHoles": []
+   "plotHoles": [],
+   "group": "What If…?"
   },
   {
    "id": "wi_ultron",
@@ -302,7 +325,8 @@
    "nowYear": null,
    "summary": "Ultron uploads himself into the Vision body, takes the Mind Stone and wipes out life on Earth. He then takes the other stones and turns on the multiverse.",
    "canon": "What If…? season 1, episode 8.",
-   "plotHoles": []
+   "plotHoles": [],
+   "group": "What If…?"
   },
   {
    "id": "e838",
@@ -321,7 +345,8 @@
    "canon": "Doctor Strange in the Multiverse of Madness.",
    "plotHoles": [
     "This universe's year isn't stated. It is placed alongside Earth-616's 2025."
-   ]
+   ],
+   "group": "MCU"
   },
   {
    "id": "e828",
@@ -340,7 +365,8 @@
    "canon": "The Fantastic Four: First Steps and Avengers: Doomsday. The year is never stated on screen: 1965 is the common estimate, and a featurette places the team's origin in 1961.",
    "plotHoles": [
     "Universes don't share a calendar. Earth-828's 1960s don't line up with Earth-616's 2020s."
-   ]
+   ],
+   "group": "MCU"
   },
   {
    "id": "fox",
@@ -362,7 +388,8 @@
     "Charles is disintegrated in The Last Stand, yet the post-credits scene shows him alive in another body.",
     "Logan loses his adamantium claws in The Wolverine, but has them again in the 2023 future of Days of Future Past.",
     "Moira MacTaggert, Havok and Emma Frost all appear at ages that don't fit between First Class and the earlier films."
-   ]
+   ],
+   "group": "X-Men"
   },
   {
    "id": "e10005",
@@ -385,7 +412,8 @@
     "Dark Phoenix (1992) ends with Jean Grey gone, yet the end of Days of Future Past shows her alive at the school in 2023.",
     "Deadpool & Wolverine says Logan, Earth-10005's anchor being, died in 2029, and that this is ending the universe in 2024. The TVA reads time from outside, but 'later' dooming 'earlier' is never really explained.",
     "The 'anchor being' rule is new in Deadpool & Wolverine, and Loki never mentions it."
-   ]
+   ],
+   "group": "X-Men"
   },
   {
    "id": "e1127",
@@ -404,7 +432,8 @@
    "canon": "Avengers: Doomsday.",
    "plotHoles": [
     "Its calendar isn't given. It is placed near the incursions."
-   ]
+   ],
+   "group": "MCU"
   },
   {
    "id": "raimi",
@@ -423,7 +452,8 @@
    "canon": "Spider-Man 1–3 and No Way Home. The designation comes from No Way Home's marketing and the MCU's official guides. Years follow release dates.",
    "plotHoles": [
     "No Way Home takes Norman Osborn and Otto Octavius from moments before their deaths, cures them and sends them home. That should change their deaths, which under Loki's rules would branch their universe."
-   ]
+   ],
+   "group": "Spider-Man"
   },
   {
    "id": "tasm",
@@ -440,7 +470,8 @@
    "nowYear": 2026,
    "summary": "Andrew Garfield's Peter Parker. He loses Captain Stacy and then Gwen, and No Way Home gives him a second chance.",
    "canon": "The Amazing Spider-Man 1–2 and No Way Home. The designation is the one commonly used by fans and guides. Years follow release dates.",
-   "plotHoles": []
+   "plotHoles": [],
+   "group": "Spider-Man"
   },
   {
    "id": "ssu",
@@ -460,7 +491,8 @@
    "plotHoles": [
     "Strange's spell sent home everyone who knew Peter Parker was Spider-Man. Toomes knew, yet Morbius shows him stuck in Sony's universe.",
     "Venom: Let There Be Carnage pulls Eddie into Earth-616 at the moment No Way Home's spell starts, but the spell is cast after his scene in the film's timeline."
-   ]
+   ],
+   "group": "Spider-Man"
   },
   {
    "id": "e1610",
@@ -479,7 +511,8 @@
    "canon": "Spider-Man: Into the Spider-Verse and Across the Spider-Verse. The Spider-Verse has its own version of the Sacred Timeline: 'canon events' that every Spider-Man must live through.",
    "plotHoles": [
     "Across the Spider-Verse says breaking a canon event unravels a universe, yet Miles's own existence as Spider-Man already broke Earth-42's."
-   ]
+   ],
+   "group": "Spider-Man"
   },
   {
    "id": "e42",
@@ -496,7 +529,8 @@
    "nowYear": 2027,
    "summary": "The universe the radioactive spider came from. Because it bit Miles on Earth-1610, this universe never got its Spider-Man, and its Miles became the Prowler.",
    "canon": "Across the Spider-Verse.",
-   "plotHoles": []
+   "plotHoles": [],
+   "group": "Spider-Man"
   },
   {
    "id": "e65",
@@ -513,7 +547,8 @@
    "nowYear": 2027,
    "summary": "Gwen Stacy was bitten instead of Peter. This universe's Peter Parker becomes the Lizard and dies in her arms.",
    "canon": "Into the Spider-Verse and Across the Spider-Verse.",
-   "plotHoles": []
+   "plotHoles": [],
+   "group": "Spider-Man"
   },
   {
    "id": "e928",
@@ -530,7 +565,8 @@
    "nowYear": 2110,
    "summary": "Miguel O'Hara's Nueva York in 2099. It is home to the Spider-Society, which polices canon events across the Spider-Verse.",
    "canon": "Across the Spider-Verse.",
-   "plotHoles": []
+   "plotHoles": [],
+   "group": "Spider-Man"
   },
   {
    "id": "yfnsm",
@@ -547,7 +583,8 @@
    "nowYear": 2027,
    "summary": "An animated reality in which Norman Osborn, not Tony Stark, becomes Peter Parker's mentor.",
    "canon": "Your Friendly Neighborhood Spider-Man (2025–), set outside the Sacred Timeline.",
-   "plotHoles": []
+   "plotHoles": [],
+   "group": "Spider-Man"
   },
   {
    "id": "x97",
@@ -564,7 +601,8 @@
    "nowYear": 2000,
    "summary": "The 1990s animated X-Men continuity, revived in X-Men '97 after Charles Xavier leaves Magneto in charge.",
    "canon": "X-Men: The Animated Series (1992–97) and X-Men '97 (2024–). The year follows the title.",
-   "plotHoles": []
+   "plotHoles": [],
+   "group": "X-Men"
   },
   {
    "id": "blade",
@@ -581,7 +619,8 @@
    "nowYear": 2006,
    "summary": "Wesley Snipes's daywalker hunting vampires from 1998 to 2004. This Blade later turns up in the Void in Deadpool & Wolverine.",
    "canon": "Blade, Blade II and Blade: Trinity. Years follow release dates.",
-   "plotHoles": []
+   "plotHoles": [],
+   "group": "Classic Marvel"
   },
   {
    "id": "dd03",
@@ -598,7 +637,8 @@
    "nowYear": 2006,
    "summary": "Ben Affleck's Daredevil and Jennifer Garner's Elektra. This Elektra also turns up in the Void in Deadpool & Wolverine.",
    "canon": "Daredevil (2003) and Elektra (2005). Years follow release dates.",
-   "plotHoles": []
+   "plotHoles": [],
+   "group": "Classic Marvel"
   },
   {
    "id": "ff05",
@@ -615,7 +655,8 @@
    "nowYear": 2008,
    "summary": "Ioan Gruffudd's team, with Chris Evans as Johnny Storm. That Johnny appears in the Void in Deadpool & Wolverine.",
    "canon": "Fantastic Four (2005) and Rise of the Silver Surfer (2007). Years follow release dates.",
-   "plotHoles": []
+   "plotHoles": [],
+   "group": "Classic Marvel"
   },
   {
    "id": "ff15",
@@ -632,7 +673,8 @@
    "nowYear": 2016,
    "summary": "A grounded reboot in which teleporting to Planet Zero gives the four, and Victor von Doom, their powers.",
    "canon": "Fantastic Four (2015). The year follows the release date.",
-   "plotHoles": []
+   "plotHoles": [],
+   "group": "Classic Marvel"
   },
   {
    "id": "gr",
@@ -649,7 +691,8 @@
    "nowYear": 2013,
    "summary": "Nicolas Cage's Johnny Blaze, a stunt rider who sold his soul to Mephistopheles.",
    "canon": "Ghost Rider and Ghost Rider: Spirit of Vengeance. Years follow release dates.",
-   "plotHoles": []
+   "plotHoles": [],
+   "group": "Classic Marvel"
   },
   {
    "id": "hulk03",
@@ -666,7 +709,8 @@
    "nowYear": 2004,
    "summary": "Ang Lee's Bruce Banner, the son of a scientist who experimented on himself. It's separate from the MCU's Incredible Hulk.",
    "canon": "Hulk (2003). The year follows the release date.",
-   "plotHoles": []
+   "plotHoles": [],
+   "group": "Classic Marvel"
   }
  ],
  "titles": [
@@ -689,7 +733,9 @@
    "plot": "A weapons billionaire builds a suit of armour to escape his captors, then turns it on the arms trade he created.",
    "plotHoles": [],
    "canon": "Marvel Studios",
-   "badge": "IM"
+   "badge": "IM",
+   "phase": "Phase 1",
+   "saga": "Infinity Saga"
   },
   {
    "id": "t_tih",
@@ -709,7 +755,10 @@
    "plot": "On the run from the Army, Bruce Banner hunts for a cure while General Ross makes a monster of his own.",
    "plotHoles": [],
    "canon": "Marvel Studios",
-   "badge": "IH"
+   "badge": "IH",
+   "phase": "Phase 1",
+   "saga": "Infinity Saga",
+   "storyYear": 2011.2
   },
   {
    "id": "t_im2",
@@ -728,7 +777,9 @@
    "plot": "Dying from the reactor that keeps him alive, Tony faces Ivan Vanko's vendetta and the government's demands for his suit.",
    "plotHoles": [],
    "canon": "Marvel Studios",
-   "badge": "IM2"
+   "badge": "IM2",
+   "phase": "Phase 1",
+   "saga": "Infinity Saga"
   },
   {
    "id": "t_thor",
@@ -747,7 +798,10 @@
    "plot": "An arrogant prince is banished to Earth without his hammer while his brother takes the throne.",
    "plotHoles": [],
    "canon": "Marvel Studios",
-   "badge": "T"
+   "badge": "T",
+   "phase": "Phase 1",
+   "saga": "Infinity Saga",
+   "storyYear": 2011
   },
   {
    "id": "t_catfa",
@@ -770,7 +824,9 @@
    "plot": "A frail Brooklyn volunteer becomes a super-soldier and takes on HYDRA's Red Skull.",
    "plotHoles": [],
    "canon": "Marvel Studios",
-   "badge": "CA:FA"
+   "badge": "CA:FA",
+   "phase": "Phase 1",
+   "saga": "Infinity Saga"
   },
   {
    "id": "t_avengers",
@@ -796,7 +852,9 @@
     "Loki's scepter turns out to hold the Mind Stone, yet S.H.I.E.L.D. studies it for years without anyone noticing."
    ],
    "canon": "Marvel Studios",
-   "badge": "A"
+   "badge": "A",
+   "phase": "Phase 1",
+   "saga": "Infinity Saga"
   },
   {
    "id": "t_im3",
@@ -817,7 +875,10 @@
     "Not one Avenger turns up while the President is kidnapped. The film never explains why."
    ],
    "canon": "Marvel Studios",
-   "badge": "IM3"
+   "badge": "IM3",
+   "phase": "Phase 2",
+   "saga": "Infinity Saga",
+   "storyYear": 2012.9
   },
   {
    "id": "t_tdw",
@@ -838,7 +899,9 @@
    "plot": "Jane Foster absorbs the Aether, and the Dark Elves come back to plunge the universe into darkness.",
    "plotHoles": [],
    "canon": "Marvel Studios",
-   "badge": "TDW"
+   "badge": "TDW",
+   "phase": "Phase 2",
+   "saga": "Infinity Saga"
   },
   {
    "id": "t_catws",
@@ -862,7 +925,9 @@
     "Fury says 'the last time I trusted someone, I lost an eye'. Captain Marvel later shows his eye was scratched out by Goose the Flerken."
    ],
    "canon": "Marvel Studios",
-   "badge": "CA:WS"
+   "badge": "CA:WS",
+   "phase": "Phase 2",
+   "saga": "Infinity Saga"
   },
   {
    "id": "t_gotg",
@@ -884,7 +949,10 @@
    "plot": "A ragtag group of outlaws team up to keep an Infinity Stone away from Ronan the Accuser.",
    "plotHoles": [],
    "canon": "Marvel Studios",
-   "badge": "GG"
+   "badge": "GG",
+   "phase": "Phase 2",
+   "saga": "Infinity Saga",
+   "storyYear": 2014
   },
   {
    "id": "t_aou",
@@ -909,7 +977,9 @@
    "plot": "Tony's peacekeeping AI decides the only way to bring peace is to wipe out humanity.",
    "plotHoles": [],
    "canon": "Marvel Studios",
-   "badge": "AAU"
+   "badge": "AAU",
+   "phase": "Phase 2",
+   "saga": "Infinity Saga"
   },
   {
    "id": "t_antman",
@@ -928,7 +998,10 @@
    "plot": "Ex-con Scott Lang pulls off a heist in a shrinking suit, guided by its inventor Hank Pym.",
    "plotHoles": [],
    "canon": "Marvel Studios",
-   "badge": "AM"
+   "badge": "AM",
+   "phase": "Phase 2",
+   "saga": "Infinity Saga",
+   "storyYear": 2015
   },
   {
    "id": "t_cw",
@@ -952,7 +1025,10 @@
     "Zemo's plan only works because of a long chain of lucky coincidences."
    ],
    "canon": "Marvel Studios",
-   "badge": "CA:CW"
+   "badge": "CA:CW",
+   "phase": "Phase 3",
+   "saga": "Infinity Saga",
+   "storyYear": 2016
   },
   {
    "id": "t_ds",
@@ -971,7 +1047,10 @@
    "plot": "A surgeon whose hands are ruined finds the mystic arts and faces Dormammu.",
    "plotHoles": [],
    "canon": "Marvel Studios",
-   "badge": "DS"
+   "badge": "DS",
+   "phase": "Phase 3",
+   "saga": "Infinity Saga",
+   "storyYear": 2016.6
   },
   {
    "id": "t_gotg2",
@@ -991,7 +1070,10 @@
    "plot": "Quill meets his father Ego, a planet with a terrible plan.",
    "plotHoles": [],
    "canon": "Marvel Studios",
-   "badge": "GGV2"
+   "badge": "GGV2",
+   "phase": "Phase 3",
+   "saga": "Infinity Saga",
+   "storyYear": 2014.5
   },
   {
    "id": "t_homecoming",
@@ -1013,7 +1095,10 @@
     "'Eight Years Later' after the 2012 Battle of New York points to 2020, which contradicts the 2016 setting."
    ],
    "canon": "Marvel Studios",
-   "badge": "SM:H"
+   "badge": "SM:H",
+   "phase": "Phase 3",
+   "saga": "Infinity Saga",
+   "storyYear": 2016.8
   },
   {
    "id": "t_ragnarok",
@@ -1034,7 +1119,9 @@
    "plot": "Stranded on the gladiator planet Sakaar, Thor has to escape to save Asgard from Hela.",
    "plotHoles": [],
    "canon": "Marvel Studios",
-   "badge": "TR"
+   "badge": "TR",
+   "phase": "Phase 3",
+   "saga": "Infinity Saga"
   },
   {
    "id": "t_bp",
@@ -1054,7 +1141,10 @@
    "plot": "Wakanda's new king faces a challenger with a claim to the throne and a grudge against the world.",
    "plotHoles": [],
    "canon": "Marvel Studios",
-   "badge": "BP"
+   "badge": "BP",
+   "phase": "Phase 3",
+   "saga": "Infinity Saga",
+   "storyYear": 2016.3
   },
   {
    "id": "t_iw",
@@ -1079,7 +1169,10 @@
     "Strange looked at 14,000,605 futures and the only win needed the Snap. It's never clear how much he arranged on purpose."
    ],
    "canon": "Marvel Studios",
-   "badge": "AIW"
+   "badge": "AIW",
+   "phase": "Phase 3",
+   "saga": "Infinity Saga",
+   "storyYear": 2018.5
   },
   {
    "id": "t_amatw",
@@ -1099,7 +1192,10 @@
    "plot": "Scott and Hope race to rescue Janet from the Quantum Realm while Ghost chases them.",
    "plotHoles": [],
    "canon": "Marvel Studios",
-   "badge": "AMW"
+   "badge": "AMW",
+   "phase": "Phase 3",
+   "saga": "Infinity Saga",
+   "storyYear": 2018.3
   },
   {
    "id": "t_cm",
@@ -1118,7 +1214,9 @@
    "plot": "A Kree warrior with no past turns out to be an Air Force pilot from Earth.",
    "plotHoles": [],
    "canon": "Marvel Studios",
-   "badge": "CM"
+   "badge": "CM",
+   "phase": "Phase 3",
+   "saga": "Infinity Saga"
   },
   {
    "id": "t_endgame",
@@ -1146,7 +1244,10 @@
     "2014 Thanos's army is wiped out in 2023, which leaves the 2014 branch without its Thanos for good."
    ],
    "canon": "Marvel Studios",
-   "badge": "AE"
+   "badge": "AE",
+   "phase": "Phase 3",
+   "saga": "Infinity Saga",
+   "storyYear": 2023
   },
   {
    "id": "t_ffh",
@@ -1166,7 +1267,9 @@
    "plot": "On a school trip, Peter faces 'Elementals' and a new hero who isn't what he seems.",
    "plotHoles": [],
    "canon": "Marvel Studios",
-   "badge": "SM:FFH"
+   "badge": "SM:FFH",
+   "phase": "Phase 3",
+   "saga": "Infinity Saga"
   },
   {
    "id": "t_bw",
@@ -1186,7 +1289,10 @@
    "plot": "Natasha confronts her Red Room past and the family she was raised with.",
    "plotHoles": [],
    "canon": "Marvel Studios",
-   "badge": "BW"
+   "badge": "BW",
+   "phase": "Phase 4",
+   "saga": "Multiverse Saga",
+   "storyYear": 2016.2
   },
   {
    "id": "t_shangchi",
@@ -1205,7 +1311,9 @@
    "plot": "A young man is pulled back into his father's thousand-year-old empire.",
    "plotHoles": [],
    "canon": "Marvel Studios",
-   "badge": "SC"
+   "badge": "SC",
+   "phase": "Phase 4",
+   "saga": "Multiverse Saga"
   },
   {
    "id": "t_eternals",
@@ -1226,7 +1334,10 @@
     "The Eternals were forbidden to interfere with anything but the Deviants, so they did nothing about Thanos."
    ],
    "canon": "Marvel Studios",
-   "badge": "E"
+   "badge": "E",
+   "phase": "Phase 4",
+   "saga": "Multiverse Saga",
+   "storyYear": 2024
   },
   {
    "id": "t_nwh",
@@ -1251,7 +1362,9 @@
     "The villains are taken from moments before their deaths. Sending them home cured should change their own timelines, but the film never says what happens."
    ],
    "canon": "Marvel Studios",
-   "badge": "SM:NWH"
+   "badge": "SM:NWH",
+   "phase": "Phase 4",
+   "saga": "Multiverse Saga"
   },
   {
    "id": "t_mom",
@@ -1272,7 +1385,9 @@
     "WandaVision ends with Wanda studying the Darkhold, but how she went from grief to hunting a child happens almost entirely offscreen."
    ],
    "canon": "Marvel Studios",
-   "badge": "DS:MoM"
+   "badge": "DS:MoM",
+   "phase": "Phase 4",
+   "saga": "Multiverse Saga"
   },
   {
    "id": "t_lat",
@@ -1292,7 +1407,9 @@
    "plot": "Thor and the Mighty Thor stop a man killing the gods.",
    "plotHoles": [],
    "canon": "Marvel Studios",
-   "badge": "TLT"
+   "badge": "TLT",
+   "phase": "Phase 4",
+   "saga": "Multiverse Saga"
   },
   {
    "id": "t_wf",
@@ -1311,7 +1428,9 @@
    "plot": "Mourning T'Challa, Wakanda faces Namor's undersea empire.",
    "plotHoles": [],
    "canon": "Marvel Studios",
-   "badge": "BP:WF"
+   "badge": "BP:WF",
+   "phase": "Phase 4",
+   "saga": "Multiverse Saga"
   },
   {
    "id": "t_quantumania",
@@ -1332,7 +1451,9 @@
    "plot": "The Lang and Pym families get trapped in the Quantum Realm with Kang.",
    "plotHoles": [],
    "canon": "Marvel Studios",
-   "badge": "AMWQ"
+   "badge": "AMWQ",
+   "phase": "Phase 5",
+   "saga": "Multiverse Saga"
   },
   {
    "id": "t_gotg3",
@@ -1352,7 +1473,9 @@
    "plot": "The Guardians fight to save Rocket from the man who made him.",
    "plotHoles": [],
    "canon": "Marvel Studios",
-   "badge": "GGV3"
+   "badge": "GGV3",
+   "phase": "Phase 5",
+   "saga": "Multiverse Saga"
   },
   {
    "id": "t_marvels",
@@ -1371,7 +1494,9 @@
    "plot": "Three heroes whose powers are tangled together face a Kree avenger.",
    "plotHoles": [],
    "canon": "Marvel Studios",
-   "badge": "M"
+   "badge": "M",
+   "phase": "Phase 5",
+   "saga": "Multiverse Saga"
   },
   {
    "id": "t_dw",
@@ -1394,7 +1519,9 @@
     "Earth-10005's anchor dies in 2029, yet his death is what's ending the universe in 2024."
    ],
    "canon": "Marvel Studios",
-   "badge": "D&W"
+   "badge": "D&W",
+   "phase": "Phase 5",
+   "saga": "Multiverse Saga"
   },
   {
    "id": "t_bnw",
@@ -1413,7 +1540,9 @@
    "plot": "Sam Wilson's first mission as Captain America leads to a conspiracy around President Ross.",
    "plotHoles": [],
    "canon": "Marvel Studios",
-   "badge": "CA:BNW"
+   "badge": "CA:BNW",
+   "phase": "Phase 5",
+   "saga": "Multiverse Saga"
   },
   {
    "id": "t_thunderbolts",
@@ -1432,7 +1561,9 @@
    "plot": "A team of misfit anti-heroes, caught in Valentina's trap, end up the 'New Avengers'.",
    "plotHoles": [],
    "canon": "Marvel Studios",
-   "badge": "TB*"
+   "badge": "TB*",
+   "phase": "Phase 5",
+   "saga": "Multiverse Saga"
   },
   {
    "id": "t_ff25",
@@ -1455,7 +1586,9 @@
    "plot": "Earth-828's first family has to stop Galactus without giving up their newborn son.",
    "plotHoles": [],
    "canon": "Marvel Studios",
-   "badge": "F4:FS"
+   "badge": "F4:FS",
+   "phase": "Phase 6",
+   "saga": "Multiverse Saga"
   },
   {
    "id": "t_bnd",
@@ -1474,7 +1607,9 @@
    "plot": "Alone and forgotten, Peter faces powers that keep mutating, a telepath at war with Damage Control, and the Punisher.",
    "plotHoles": [],
    "canon": "Marvel Studios",
-   "badge": "SM:BND"
+   "badge": "SM:BND",
+   "phase": "Phase 6",
+   "saga": "Multiverse Saga"
   },
   {
    "id": "t_doomsday",
@@ -1498,7 +1633,10 @@
     "Doom has Tony Stark's face, but the film doesn't explain why yet. Avengers: Secret Wars (December 2027) is expected to."
    ],
    "canon": "Marvel Studios",
-   "badge": "A:D"
+   "badge": "A:D",
+   "phase": "Phase 6",
+   "saga": "Multiverse Saga",
+   "storyYear": 2028.5
   },
   {
    "id": "t_wandavision",
@@ -1519,7 +1657,10 @@
    "plot": "A sitcom-perfect suburb hides a grieving witch's reality warp.",
    "plotHoles": [],
    "canon": "Marvel Studios",
-   "badge": "WV"
+   "badge": "WV",
+   "phase": "Phase 4",
+   "saga": "Multiverse Saga",
+   "storyYear": 2023.3
   },
   {
    "id": "t_tfatws",
@@ -1539,7 +1680,9 @@
    "plot": "Sam and Bucky deal with the shield's legacy and the Flag-Smashers.",
    "plotHoles": [],
    "canon": "Marvel Studios",
-   "badge": "F&WS"
+   "badge": "F&WS",
+   "phase": "Phase 4",
+   "saga": "Multiverse Saga"
   },
   {
    "id": "t_loki1",
@@ -1560,7 +1703,10 @@
    "plot": "The 2012 Loki variant is arrested by the TVA and ends up hunting himself.",
    "plotHoles": [],
    "canon": "Marvel Studios",
-   "badge": "LOKI"
+   "badge": "LOKI",
+   "phase": "Phase 4",
+   "saga": "Multiverse Saga",
+   "storyYear": 2012.5
   },
   {
    "id": "t_loki2",
@@ -1579,7 +1725,10 @@
    "plot": "As the Temporal Loom fails, Loki becomes the god who holds the branching timelines together.",
    "plotHoles": [],
    "canon": "Marvel Studios",
-   "badge": "LOKI2"
+   "badge": "LOKI2",
+   "phase": "Phase 5",
+   "saga": "Multiverse Saga",
+   "storyYear": 2012.6
   },
   {
    "id": "t_whatif",
@@ -1600,7 +1749,10 @@
    "plot": "The Watcher shows us branches where one moment went differently.",
    "plotHoles": [],
    "canon": "Marvel Studios",
-   "badge": "?"
+   "badge": "?",
+   "phase": "Phase 4",
+   "saga": "Multiverse Saga",
+   "storyYear": 2023.2
   },
   {
    "id": "t_hawkeye",
@@ -1620,7 +1772,9 @@
    "plot": "Clint wants to get home for Christmas, but a young archer drags him into his Ronin past.",
    "plotHoles": [],
    "canon": "Marvel Studios",
-   "badge": "H"
+   "badge": "H",
+   "phase": "Phase 4",
+   "saga": "Multiverse Saga"
   },
   {
    "id": "t_mk",
@@ -1639,7 +1793,9 @@
    "plot": "A man with dissociative identity disorder is drawn into a war between Egyptian gods.",
    "plotHoles": [],
    "canon": "Marvel Studios",
-   "badge": "MK"
+   "badge": "MK",
+   "phase": "Phase 4",
+   "saga": "Multiverse Saga"
   },
   {
    "id": "t_msm",
@@ -1656,7 +1812,9 @@
    "plot": "A Jersey City teenager's bangle unlocks her powers, and her family's history.",
    "plotHoles": [],
    "canon": "Marvel Studios",
-   "badge": "MM"
+   "badge": "MM",
+   "phase": "Phase 4",
+   "saga": "Multiverse Saga"
   },
   {
    "id": "t_shehulk",
@@ -1675,7 +1833,9 @@
    "plot": "A lawyer becomes a 6-foot-7 green superhero and still has to go to work.",
    "plotHoles": [],
    "canon": "Marvel Studios",
-   "badge": "SHAA"
+   "badge": "SHAA",
+   "phase": "Phase 4",
+   "saga": "Multiverse Saga"
   },
   {
    "id": "t_si",
@@ -1695,7 +1855,9 @@
     "Rhodey turns out to have been a Skrull, but the series never says for how long."
    ],
    "canon": "Marvel Studios",
-   "badge": "SI"
+   "badge": "SI",
+   "phase": "Phase 5",
+   "saga": "Multiverse Saga"
   },
   {
    "id": "t_agatha",
@@ -1712,7 +1874,9 @@
    "plot": "Agatha gathers a coven to walk the Witches' Road and win back her power.",
    "plotHoles": [],
    "canon": "Marvel Studios",
-   "badge": "AAA"
+   "badge": "AAA",
+   "phase": "Phase 5",
+   "saga": "Multiverse Saga"
   },
   {
    "id": "t_ddba",
@@ -1732,7 +1896,9 @@
    "plot": "After Foggy's death, Matt Murdock faces Mayor Wilson Fisk's New York.",
    "plotHoles": [],
    "canon": "Marvel Studios",
-   "badge": "DD:BA"
+   "badge": "DD:BA",
+   "phase": "Phase 5",
+   "saga": "Multiverse Saga"
   },
   {
    "id": "t_ddba2",
@@ -1751,7 +1917,9 @@
    "plot": "Matt's fight against Mayor Fisk carries on.",
    "plotHoles": [],
    "canon": "Marvel Studios",
-   "badge": "DD:BA2"
+   "badge": "DD:BA2",
+   "phase": "Phase 6",
+   "saga": "Multiverse Saga"
   },
   {
    "id": "t_ironheart",
@@ -1768,7 +1936,9 @@
    "plot": "A young genius's homemade armour gets her tangled up with the Hood.",
    "plotHoles": [],
    "canon": "Marvel Studios",
-   "badge": "I"
+   "badge": "I",
+   "phase": "Phase 5",
+   "saga": "Multiverse Saga"
   },
   {
    "id": "t_marvelzombies",
@@ -1783,7 +1953,10 @@
    "plot": "Survivors fight on in the What If…? zombie universe.",
    "plotHoles": [],
    "canon": "Marvel Studios",
-   "badge": "MZ"
+   "badge": "MZ",
+   "phase": "Phase 6",
+   "saga": "Multiverse Saga",
+   "storyYear": 2023.5
   },
   {
    "id": "t_wonderman",
@@ -1800,7 +1973,9 @@
    "plot": "An aspiring actor with powers he's hiding tries for the lead in a superhero remake.",
    "plotHoles": [],
    "canon": "Marvel Studios",
-   "badge": "WM"
+   "badge": "WM",
+   "phase": "Phase 6",
+   "saga": "Multiverse Saga"
   },
   {
    "id": "t_visionquest",
@@ -1817,7 +1992,9 @@
    "plot": "The white Vision goes looking for who he is.",
    "plotHoles": [],
    "canon": "Marvel Studios",
-   "badge": "VQ"
+   "badge": "VQ",
+   "phase": "Phase 6",
+   "saga": "Multiverse Saga"
   },
   {
    "id": "t_yfnsm",
@@ -1834,7 +2011,9 @@
    "plot": "A new Peter Parker, mentored by Norman Osborn.",
    "plotHoles": [],
    "canon": "Marvel Studios",
-   "badge": "YFNSM"
+   "badge": "YFNSM",
+   "phase": "",
+   "saga": ""
   },
   {
    "id": "t_x97",
@@ -1854,7 +2033,9 @@
    "plot": "The X-Men carry on Xavier's dream under Magneto, until Genosha falls.",
    "plotHoles": [],
    "canon": "Marvel Studios",
-   "badge": "X97"
+   "badge": "X97",
+   "phase": "",
+   "saga": ""
   },
   {
    "id": "t_dd_netflix",
@@ -1875,7 +2056,9 @@
    "plot": "A blind lawyer fights the crime in Hell's Kitchen by night.",
    "plotHoles": [],
    "canon": "Marvel Television / Netflix. Added to the official MCU timeline in 2024.",
-   "badge": "DD"
+   "badge": "DD",
+   "phase": "",
+   "saga": ""
   },
   {
    "id": "t_jj",
@@ -1892,7 +2075,9 @@
    "plot": "A damaged private investigator faces the man who controlled her mind.",
    "plotHoles": [],
    "canon": "Marvel Television / Netflix. Added to the official MCU timeline in 2024.",
-   "badge": "JJ"
+   "badge": "JJ",
+   "phase": "",
+   "saga": ""
   },
   {
    "id": "t_defenders",
@@ -1912,7 +2097,9 @@
    "plot": "Four street-level heroes team up against the Hand.",
    "plotHoles": [],
    "canon": "Marvel Television / Netflix. Added to the official MCU timeline in 2024.",
-   "badge": "DEF"
+   "badge": "DEF",
+   "phase": "",
+   "saga": ""
   },
   {
    "id": "t_xmen",
@@ -1935,7 +2122,10 @@
    "plot": "Two mutant runaways get caught between Xavier's school and Magneto's Brotherhood.",
    "plotHoles": [],
    "canon": "20th Century Fox",
-   "badge": "XM"
+   "badge": "XM",
+   "phase": "",
+   "saga": "",
+   "storyYear": 2000
   },
   {
    "id": "t_x2",
@@ -1955,7 +2145,9 @@
    "plot": "William Stryker's war on mutants forces the X-Men and Magneto into an uneasy alliance.",
    "plotHoles": [],
    "canon": "20th Century Fox",
-   "badge": "X2"
+   "badge": "X2",
+   "phase": "",
+   "saga": ""
   },
   {
    "id": "t_x3",
@@ -1978,7 +2170,9 @@
     "Charles is disintegrated, but the post-credits scene shows him alive in a coma patient's body."
    ],
    "canon": "20th Century Fox",
-   "badge": "X3"
+   "badge": "X3",
+   "phase": "",
+   "saga": ""
   },
   {
    "id": "t_origins",
@@ -2000,7 +2194,9 @@
     "Charles Xavier walks in 1979, which is after First Class shows him paralysed in 1962."
    ],
    "canon": "20th Century Fox",
-   "badge": "XO:W"
+   "badge": "XO:W",
+   "phase": "",
+   "saga": ""
   },
   {
    "id": "t_firstclass",
@@ -2023,7 +2219,10 @@
     "Alex Summers (Havok) is a young adult in 1962, so his brother Scott should be far older than he is in the later films."
    ],
    "canon": "20th Century Fox",
-   "badge": "XM:FC"
+   "badge": "XM:FC",
+   "phase": "",
+   "saga": "",
+   "storyYear": 1962
   },
   {
    "id": "t_wolverine",
@@ -2042,7 +2241,10 @@
    "plot": "In Japan, Logan is offered mortality by the man he saved at Nagasaki.",
    "plotHoles": [],
    "canon": "20th Century Fox",
-   "badge": "TW"
+   "badge": "TW",
+   "phase": "",
+   "saga": "",
+   "storyYear": 2013
   },
   {
    "id": "t_dofp",
@@ -2066,7 +2268,10 @@
     "Fox's time travel rewrites history. The MCU's would create a branch and leave the bleak 2023 standing."
    ],
    "canon": "20th Century Fox",
-   "badge": "DOFP"
+   "badge": "DOFP",
+   "phase": "",
+   "saga": "",
+   "storyYear": 2023
   },
   {
    "id": "t_apocalypse",
@@ -2088,7 +2293,9 @@
    "plot": "The first mutant wakes up and recruits four horsemen.",
    "plotHoles": [],
    "canon": "20th Century Fox",
-   "badge": "XM:A"
+   "badge": "XM:A",
+   "phase": "",
+   "saga": ""
   },
   {
    "id": "t_darkphoenix",
@@ -2108,7 +2315,9 @@
     "It leaves Jean gone and Mystique dead in 1992, yet both are alive in Days of Future Past's revised 2023."
    ],
    "canon": "20th Century Fox",
-   "badge": "DP"
+   "badge": "DP",
+   "phase": "",
+   "saga": ""
   },
   {
    "id": "t_deadpool",
@@ -2125,7 +2334,9 @@
    "plot": "An experimental cure leaves a mercenary disfigured, unkillable and looking for revenge.",
    "plotHoles": [],
    "canon": "20th Century Fox",
-   "badge": "DP1"
+   "badge": "DP1",
+   "phase": "",
+   "saga": ""
   },
   {
    "id": "t_deadpool2",
@@ -2143,7 +2354,9 @@
    "plot": "Wade forms X-Force to protect a boy from Cable, a soldier from the future.",
    "plotHoles": [],
    "canon": "20th Century Fox",
-   "badge": "DP2"
+   "badge": "DP2",
+   "phase": "",
+   "saga": ""
   },
   {
    "id": "t_logan",
@@ -2164,7 +2377,9 @@
     "It was made as a standalone, but Deadpool & Wolverine confirms it happens on Earth-10005."
    ],
    "canon": "20th Century Fox",
-   "badge": "LGN"
+   "badge": "LGN",
+   "phase": "",
+   "saga": ""
   },
   {
    "id": "t_sm1",
@@ -2184,7 +2399,9 @@
    "plot": "A shy teenager gets spider powers and learns about responsibility the hard way.",
    "plotHoles": [],
    "canon": "Sony Pictures",
-   "badge": "SM"
+   "badge": "SM",
+   "phase": "",
+   "saga": ""
   },
   {
    "id": "t_sm2",
@@ -2203,7 +2420,9 @@
    "plot": "Peter thinks about giving it all up while Doctor Octopus builds a miniature sun.",
    "plotHoles": [],
    "canon": "Sony Pictures",
-   "badge": "SM2"
+   "badge": "SM2",
+   "phase": "",
+   "saga": ""
   },
   {
    "id": "t_sm3",
@@ -2226,7 +2445,9 @@
     "It reveals Flint Marko as Uncle Ben's real killer, contradicting the first film's carjacker."
    ],
    "canon": "Sony Pictures",
-   "badge": "SM3"
+   "badge": "SM3",
+   "phase": "",
+   "saga": ""
   },
   {
    "id": "t_tasm1",
@@ -2246,7 +2467,9 @@
    "plot": "Looking for answers about his parents, Peter meets his father's old partner, Curt Connors.",
    "plotHoles": [],
    "canon": "Sony Pictures",
-   "badge": "TASM"
+   "badge": "TASM",
+   "phase": "",
+   "saga": ""
   },
   {
    "id": "t_tasm2",
@@ -2267,7 +2490,9 @@
    "plot": "Electro and the Green Goblin rise as Peter struggles to keep his promise to stay away from Gwen.",
    "plotHoles": [],
    "canon": "Sony Pictures",
-   "badge": "TASM2"
+   "badge": "TASM2",
+   "phase": "",
+   "saga": ""
   },
   {
    "id": "t_venom",
@@ -2287,7 +2512,9 @@
    "plot": "A reporter bonds with an alien who has a big appetite.",
    "plotHoles": [],
    "canon": "Sony Pictures",
-   "badge": "VNM"
+   "badge": "VNM",
+   "phase": "",
+   "saga": ""
   },
   {
    "id": "t_ltbc",
@@ -2307,7 +2534,9 @@
    "plot": "Eddie and Venom face a serial killer with a symbiote of his own.",
    "plotHoles": [],
    "canon": "Sony Pictures",
-   "badge": "V:LTBC"
+   "badge": "V:LTBC",
+   "phase": "",
+   "saga": ""
   },
   {
    "id": "t_morbius",
@@ -2326,7 +2555,9 @@
     "Its post-credits Vulture should have been sent home by Strange's corrected spell."
    ],
    "canon": "Sony Pictures",
-   "badge": "MRB"
+   "badge": "MRB",
+   "phase": "",
+   "saga": ""
   },
   {
    "id": "t_madameweb",
@@ -2345,7 +2576,10 @@
    "plot": "A paramedic who can see the future protects three girls from a spider-powered killer.",
    "plotHoles": [],
    "canon": "Sony Pictures",
-   "badge": "MW"
+   "badge": "MW",
+   "phase": "",
+   "saga": "",
+   "storyYear": 2003
   },
   {
    "id": "t_lastdance",
@@ -2363,7 +2597,9 @@
    "plot": "On the run, Eddie and Venom are hunted by Knull's creatures.",
    "plotHoles": [],
    "canon": "Sony Pictures",
-   "badge": "V:TLD"
+   "badge": "V:TLD",
+   "phase": "",
+   "saga": ""
   },
   {
    "id": "t_kraven",
@@ -2382,7 +2618,9 @@
    "plot": "A gangster's son with animal powers hunts down the predators of the criminal world.",
    "plotHoles": [],
    "canon": "Sony Pictures",
-   "badge": "KTH"
+   "badge": "KTH",
+   "phase": "",
+   "saga": ""
   },
   {
    "id": "t_itsv",
@@ -2402,7 +2640,9 @@
    "plot": "Brooklyn teen Miles Morales becomes Spider-Man and meets spider-people from other dimensions.",
    "plotHoles": [],
    "canon": "Sony Pictures Animation",
-   "badge": "ITSV"
+   "badge": "ITSV",
+   "phase": "",
+   "saga": ""
   },
   {
    "id": "t_atsv",
@@ -2425,7 +2665,9 @@
     "The Society says breaking canon events collapses a universe. Miles's own existence as Spider-Man broke Earth-42's, and that Earth is still standing."
    ],
    "canon": "Sony Pictures Animation",
-   "badge": "ATSV"
+   "badge": "ATSV",
+   "phase": "",
+   "saga": ""
   },
   {
    "id": "t_blade1",
@@ -2445,7 +2687,9 @@
    "plot": "A half-vampire hunter stops a vampire upstart from summoning a blood god.",
    "plotHoles": [],
    "canon": "New Line Cinema",
-   "badge": "BLD"
+   "badge": "BLD",
+   "phase": "",
+   "saga": ""
   },
   {
    "id": "t_blade2",
@@ -2464,7 +2708,9 @@
    "plot": "Blade allies with vampires to fight a new breed that feeds on them.",
    "plotHoles": [],
    "canon": "New Line Cinema",
-   "badge": "BLD2"
+   "badge": "BLD2",
+   "phase": "",
+   "saga": ""
   },
   {
    "id": "t_blade3",
@@ -2483,7 +2729,9 @@
    "plot": "Framed for murder, Blade teams up with the Nightstalkers against Dracula.",
    "plotHoles": [],
    "canon": "New Line Cinema",
-   "badge": "BLD3"
+   "badge": "BLD3",
+   "phase": "",
+   "saga": ""
   },
   {
    "id": "t_dd03",
@@ -2504,7 +2752,9 @@
    "plot": "A blind lawyer's vigilante crusade puts him against Kingpin and Bullseye.",
    "plotHoles": [],
    "canon": "20th Century Fox",
-   "badge": "DD03"
+   "badge": "DD03",
+   "phase": "",
+   "saga": ""
   },
   {
    "id": "t_elektra",
@@ -2521,7 +2771,9 @@
    "plot": "Brought back from death, an assassin refuses a contract on a girl and her father.",
    "plotHoles": [],
    "canon": "20th Century Fox",
-   "badge": "ELK"
+   "badge": "ELK",
+   "phase": "",
+   "saga": ""
   },
   {
    "id": "t_ff05",
@@ -2541,7 +2793,9 @@
    "plot": "A cosmic storm gives four astronauts powers, and their benefactor too.",
    "plotHoles": [],
    "canon": "20th Century Fox",
-   "badge": "FF05"
+   "badge": "FF05",
+   "phase": "",
+   "saga": ""
   },
   {
    "id": "t_ff07",
@@ -2562,7 +2816,9 @@
    "plot": "A herald arrives to prepare Earth for its devourer.",
    "plotHoles": [],
    "canon": "20th Century Fox",
-   "badge": "FF:RSS"
+   "badge": "FF:RSS",
+   "phase": "",
+   "saga": ""
   },
   {
    "id": "t_ff15",
@@ -2581,7 +2837,9 @@
    "plot": "Teen prodigies teleport to another dimension and come back changed.",
    "plotHoles": [],
    "canon": "20th Century Fox",
-   "badge": "F4ST"
+   "badge": "F4ST",
+   "phase": "",
+   "saga": ""
   },
   {
    "id": "t_gr1",
@@ -2601,7 +2859,9 @@
    "plot": "A stunt rider who sold his soul becomes the devil's bounty hunter.",
    "plotHoles": [],
    "canon": "Sony Pictures",
-   "badge": "GR"
+   "badge": "GR",
+   "phase": "",
+   "saga": ""
   },
   {
    "id": "t_gr2",
@@ -2620,7 +2880,9 @@
    "plot": "Blaze protects a boy the devil wants for his next body.",
    "plotHoles": [],
    "canon": "Sony Pictures",
-   "badge": "GR:SOV"
+   "badge": "GR:SOV",
+   "phase": "",
+   "saga": ""
   },
   {
    "id": "t_hulk03",
@@ -2639,7 +2901,47 @@
    "plot": "A scientist's buried childhood comes out as a green giant.",
    "plotHoles": [],
    "canon": "Universal Pictures",
-   "badge": "HULK"
+   "badge": "HULK",
+   "phase": "",
+   "saga": ""
+  },
+  {
+   "id": "t_btsv",
+   "universe": "e1610",
+   "name": "Spider-Man: Beyond the Spider-Verse",
+   "kind": "animated",
+   "released": "2027-06-18",
+   "setYear": "c. 2019",
+   "creators": "Bob Persichetti & Justin K. Thompson",
+   "heroes": [
+    "miles",
+    "gwen"
+   ],
+   "villains": [],
+   "plot": "The final part of Miles Morales's Spider-Verse trilogy, after Across the Spider-Verse left him stranded on Earth-42. Not yet released: the story isn't confirmed.",
+   "plotHoles": [],
+   "canon": "Sony Pictures Animation",
+   "badge": "BTSV",
+   "phase": "",
+   "saga": ""
+  },
+  {
+   "id": "t_secretwars",
+   "universe": "sacred",
+   "name": "Avengers: Secret Wars",
+   "kind": "film",
+   "released": "2027-12-17",
+   "setYear": "Multiverse (undated)",
+   "creators": "Anthony & Joe Russo",
+   "heroes": [],
+   "villains": [],
+   "plot": "The direct sequel to Avengers: Doomsday and the planned end of the Multiverse Saga. Not yet released: the cast and story aren't confirmed.",
+   "plotHoles": [],
+   "canon": "Marvel Studios",
+   "badge": "A:SW",
+   "phase": "Phase 6",
+   "saga": "Multiverse Saga",
+   "storyYear": 2028.6
   }
  ],
  "characters": [
@@ -4091,7 +4393,7 @@
    "color": "#ff6b6b",
    "bio": "A telepath experimented on by the Department of Damage Control, searching for her sister Sara.",
    "parents": [],
-   "variantOf": null,
+   "variantOf": "jean",
    "playedBy": "Sadie Sink"
   },
   {
@@ -4166,7 +4468,7 @@
    "color": "#ffcf99",
    "bio": "A telepath and member of the Illuminati.",
    "parents": [],
-   "variantOf": null,
+   "variantOf": "charles",
    "playedBy": "Patrick Stewart"
   },
   {
@@ -4181,7 +4483,7 @@
    "color": "#ffcf99",
    "bio": "The Illuminati's brain.",
    "parents": [],
-   "variantOf": null,
+   "variantOf": "reed",
    "playedBy": "John Krasinski"
   },
   {
@@ -4649,7 +4951,7 @@
    "color": "#ffcf99",
    "bio": "This Earth's Spider-Man, who stops the 10005 strike team.",
    "parents": [],
-   "variantOf": null,
+   "variantOf": "peter",
    "playedBy": ""
   },
   {
@@ -4756,7 +5058,7 @@
    "color": "#ff6b6b",
    "bio": "A rival photographer who bonds with the symbiote.",
    "parents": [],
-   "variantOf": null,
+   "variantOf": "eddie",
    "playedBy": "Topher Grace"
   },
   {
@@ -4801,7 +5103,7 @@
    "color": "#ffcf99",
    "bio": "Peter's brilliant girlfriend.",
    "parents": [],
-   "variantOf": null,
+   "variantOf": "gwen",
    "playedBy": "Emma Stone"
   },
   {
@@ -4861,7 +5163,7 @@
    "color": "#ff6b6b",
    "bio": "Peter's dying childhood friend.",
    "parents": [],
-   "variantOf": null,
+   "variantOf": "harry_r",
    "playedBy": "Dane DeHaan"
   },
   {
@@ -5056,7 +5358,7 @@
    "color": "#ff6b6b",
    "bio": "He builds a collider to reach his dead family's counterparts.",
    "parents": [],
-   "variantOf": null,
+   "variantOf": "fisk",
    "playedBy": "Liev Schreiber (voice)"
   },
   {
@@ -5131,7 +5433,7 @@
    "color": "#ffcf99",
    "bio": "Gwen's best friend, who turns himself into a lizard.",
    "parents": [],
-   "variantOf": null,
+   "variantOf": "peter",
    "playedBy": ""
   },
   {
@@ -5146,7 +5448,7 @@
    "color": "#ffcf99",
    "bio": "Gwen's father, hunting Spider-Woman.",
    "parents": [],
-   "variantOf": null,
+   "variantOf": "george_a",
    "playedBy": "Shea Whigham (voice)"
   },
   {
@@ -5191,7 +5493,7 @@
    "color": "#ffcf99",
    "bio": "Peter's mentor in this reality.",
    "parents": [],
-   "variantOf": null,
+   "variantOf": "norman_r",
    "playedBy": "Colman Domingo (voice)"
   },
   {
@@ -5371,7 +5673,7 @@
    "color": "#ff6b6b",
    "bio": "Kingpin's hitman.",
    "parents": [],
-   "variantOf": null,
+   "variantOf": "bullseye",
    "playedBy": "Colin Farrell"
   },
   {
