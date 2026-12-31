@@ -51,55 +51,96 @@
     <span class="stat" id="stat"></span>
   </nav>
 
-  <main class="stage" id="stage">
-    <svg class="axis" id="axis" aria-hidden="true"></svg>
-    <div class="viewport" id="viewport">
-      <svg id="map" role="application" aria-label="Timeline map. Drag to pan, scroll or pinch to zoom, click a title for details.">
-        <defs>
-          <filter id="glow" filterUnits="userSpaceOnUse" x="-100000" y="-100000" width="400000" height="400000"><feGaussianBlur stdDeviation="3.2" result="b" /><feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
-        </defs>
-        <g id="world">
-          <g id="gBands"></g>
-          <g id="gLines"></g>
-          <g id="gTrace"></g>
-          <g id="gNodes"></g>
-        </g>
-      </svg>
-      <div class="lane-labels" id="laneLabels"></div>
-      <div class="trace-bar" id="traceBar" hidden></div>
-      <div class="map-empty" id="mapEmpty" hidden>Nothing matches these filters.</div>
+  <main class="room">
+    <div class="tv" id="tv">
+      <div class="bezel">
+        <div class="screen" id="screen">
+          <div class="stage" id="stage">
+            <svg class="axis" id="axis" aria-hidden="true"></svg>
+            <div class="viewport" id="viewport">
+              <svg id="map" role="application" aria-label="Timeline map. Drag to pan, scroll or pinch to zoom, click a title or event for details.">
+                <defs>
+                  <filter id="glow" filterUnits="userSpaceOnUse" x="-100000" y="-100000" width="400000" height="400000"><feGaussianBlur stdDeviation="3.2" result="b" /><feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
+                </defs>
+                <g id="world">
+                  <g id="gBands"></g>
+                  <g id="gLines"></g>
+                  <g id="gTrace"></g>
+                  <g id="gNodes"></g>
+                </g>
+              </svg>
+              <div class="lane-labels" id="laneLabels"></div>
+              <div class="trace-bar" id="traceBar" hidden></div>
+              <div class="map-empty" id="mapEmpty" hidden>Nothing matches these filters.</div>
+              <div class="countdown" id="countdown" hidden></div>
+            </div>
 
-      <div class="zoom">
-        <button id="zIn" aria-label="Zoom in" title="Zoom in (+)">+</button>
-        <span id="zLabel">100%</span>
-        <button id="zOut" aria-label="Zoom out" title="Zoom out (−)">−</button>
-        <button id="zFit" title="Fit everything (F)" aria-label="Fit everything">⤢</button>
+            <div class="lower" id="lower"></div>
+
+            <aside class="panel" id="panel" hidden aria-live="polite">
+              <button class="icon close" id="btnClosePanel" aria-label="Close">✕</button>
+              <div id="panelBody"></div>
+            </aside>
+
+            <aside class="holes" id="holes" hidden aria-label="Plot holes">
+              <header>
+                <div><b>PLOT HOLES</b><small id="holesSub"></small></div>
+                <button class="icon" id="btnCloseHoles" aria-label="Close">✕</button>
+              </header>
+              <input type="search" id="holeSearch" placeholder="Search plot holes…" aria-label="Search plot holes" />
+              <div id="holeList" class="hole-list"></div>
+            </aside>
+
+            <aside class="holes guide" id="guide" hidden aria-label="Channel guide">
+              <header>
+                <div><b>CHANNEL GUIDE</b><small id="guideSub"></small></div>
+                <button class="icon" id="btnCloseGuide" aria-label="Close">✕</button>
+              </header>
+              <div id="guideList" class="guide-list"></div>
+            </aside>
+          </div>
+          <div class="static" id="static" aria-hidden="true"></div>
+          <div class="osd" id="osd" aria-live="polite"></div>
+          <div class="glass" aria-hidden="true"></div>
+        </div>
       </div>
 
-      <div class="countdown" id="countdown" hidden></div>
-
-      <div class="legend" id="legend">
-        <span><i class="lg film"></i>Film</span>
-        <span><i class="lg series"></i>Series</span>
-        <span><i class="lg animated"></i>Animated</span>
-        <span><i class="lg soon"></i>Upcoming</span>
-        <span><i class="lg hole"></i>Plot holes</span>
+      <div class="controls" aria-label="TV controls">
+        <div class="plate"><b>CANONBALL</b><small>MULTIVERSE RECEIVER</small></div>
+        <div class="led" id="chLed" title="Channel">00</div>
+        <div class="knob-wrap">
+          <button class="knob" id="chKnob" aria-label="Channel dial: click the right half for the next channel, the left half for the previous one, or scroll" title="Channel (scroll, or click left / right)"><i></i></button>
+          <span>CHANNEL</span>
+        </div>
+        <div class="ch-row">
+          <button id="chDown" title="Previous channel (↓)" aria-label="Previous channel">▼</button>
+          <button id="chUp" title="Next channel (↑)" aria-label="Next channel">▲</button>
+        </div>
+        <div class="ch-row">
+          <button id="chAll" title="Channel 00: every universe (0)">ALL</button>
+          <button id="chGuide" title="Channel guide (G)">GUIDE</button>
+        </div>
+        <div class="knob-wrap">
+          <button class="knob small" id="zKnob" aria-label="Zoom dial: scroll to zoom" title="Zoom (scroll)"><i></i></button>
+          <span>ZOOM <em id="zLabel">100%</em></span>
+        </div>
+        <div class="ch-row three">
+          <button id="zOut" aria-label="Zoom out" title="Zoom out (−)">−</button>
+          <button id="zFit" aria-label="Fit everything" title="Fit everything (F)">⤢</button>
+          <button id="zIn" aria-label="Zoom in" title="Zoom in (+)">+</button>
+        </div>
+        <div class="legend" id="legend">
+          <span><i class="lg film"></i>Film</span>
+          <span><i class="lg series"></i>Series</span>
+          <span><i class="lg animated"></i>Animated</span>
+          <span><i class="lg event"></i>Event</span>
+          <span><i class="lg soon"></i>Upcoming</span>
+          <span><i class="lg hole"></i>Plot holes</span>
+        </div>
+        <div class="grille" aria-hidden="true"></div>
+        <div class="power"><i></i>POWER</div>
       </div>
     </div>
-
-    <aside class="panel" id="panel" hidden aria-live="polite">
-      <button class="icon close" id="btnClosePanel" aria-label="Close">✕</button>
-      <div id="panelBody"></div>
-    </aside>
-
-    <aside class="holes" id="holes" hidden aria-label="Plot holes">
-      <header>
-        <div><b>PLOT HOLES</b><small id="holesSub"></small></div>
-        <button class="icon" id="btnCloseHoles" aria-label="Close">✕</button>
-      </header>
-      <input type="search" id="holeSearch" placeholder="Search plot holes…" aria-label="Search plot holes" />
-      <div id="holeList" class="hole-list"></div>
-    </aside>
   </main>
 
   <footer class="foot" id="foot"></footer>

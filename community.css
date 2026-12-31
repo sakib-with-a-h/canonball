@@ -1,0 +1,39 @@
+/* CANONBALL — the FAQ & discussion drawer, shared by the Explorer and the What-If simulator.
+ * Uses the colour tokens (--amber, --line, …) that each page's own stylesheet defines. */
+@keyframes fade-up { from { opacity: 0; transform: translateY(5px); } }
+@keyframes sheet-in { from { transform: translateY(60px); opacity: 0; } }
+.community { position: fixed; top: var(--top-h); right: 0; bottom: 0; width: min(460px, 100%); z-index: 140; display: flex; flex-direction: column; background: var(--panel-solid); border-left: 1px solid var(--line-strong); box-shadow: -20px 0 50px rgba(0, 0, 0, 0.6); animation: com-in 0.38s var(--ease); }
+.community[hidden] { display: none; }
+@keyframes com-in { from { transform: translateX(40px); opacity: 0; } }
+.com-head { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-bottom: 1px solid var(--line); flex: none; }
+.com-tabs { display: flex; gap: 4px; flex: 1; background: var(--bg2); border-radius: 10px; padding: 3px; }
+.com-tabs button { flex: 1; border: none; background: transparent; color: var(--dim); }
+.com-tabs button.active { background: var(--amber); color: #1c0e02; font-weight: 700; }
+.com-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 12px 14px; }
+.com-pane { display: none; }
+.com-pane.active { display: block; animation: fade-up 0.28s var(--ease); }
+.com-foot { flex: none; display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 12px calc(10px + var(--safe-b)); border-top: 1px solid var(--line); }
+.faq-sec { margin-bottom: 14px; }
+.faq-sec-title { font-size: 9.5px; letter-spacing: 0.18em; color: var(--amber); text-transform: uppercase; margin: 6px 2px 8px; }
+.faq-item { border: 1px solid var(--line); border-radius: 10px; margin-bottom: 6px; background: rgba(255, 157, 60, 0.02); transition: border-color 0.2s; }
+.faq-item[open] { border-color: var(--line-strong); }
+.faq-item > summary { list-style: none; cursor: pointer; padding: 10px 12px; font-size: 12.5px; color: var(--cream); display: flex; gap: 10px; align-items: center; }
+.faq-item > summary::-webkit-details-marker { display: none; }
+.faq-item > summary::after { content: "+"; margin-left: auto; color: var(--amber); font-size: 15px; transition: transform 0.25s var(--ease); }
+.faq-item[open] > summary::after { transform: rotate(45deg); }
+.faq-a { padding: 0 12px 10px; font-size: 12px; line-height: 1.65; color: var(--text); animation: fade-up 0.25s var(--ease); }
+.faq-a p { margin: 0 0 8px; }
+.faq-a b { color: var(--amber-soft); }
+.faq-a code, .talk-off code { color: var(--cream); background: var(--bg2); padding: 1px 5px; border-radius: 4px; font-size: 11px; }
+.faq-a a, .talk-off a { color: var(--amber-soft); }
+.thread-bar { display: flex; gap: 6px; margin-bottom: 10px; }
+.thread-bar select { flex: 1; min-width: 0; }
+.talk-off { border: 1px dashed var(--line-strong); border-radius: 12px; padding: 12px 14px; font-size: 12px; line-height: 1.6; }
+.talk-off b { color: var(--cream); }
+.talk-off ol { padding-left: 18px; margin: 6px 0; }
+.giscus-box { min-height: 120px; }
+.giscus-box iframe { color-scheme: dark; }
+@media (max-width: 760px) {
+  .community { top: auto; left: 0; bottom: calc(var(--nav-h) + var(--safe-b)); width: 100%; height: 86dvh; border-left: none; border-top: 1px solid var(--line-strong); border-radius: 18px 18px 0 0; z-index: 128; animation: sheet-in 0.38s var(--ease); }
+  .community .sheet-grip { margin-bottom: 0; touch-action: none; cursor: grab; }
+}
