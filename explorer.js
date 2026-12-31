@@ -308,6 +308,10 @@
     L = { lanes, pos, width, height: y + 30, order, bands, colX, ch, story, forks };
   }
 
+  /** Screen width taken by the lane-name column (just channel numbers on phones). */
+  const PHONE = matchMedia("(max-width: 640px)");
+  const labelW = () => (PHONE.matches ? 50 : 252);
+
   /** The y of a lane's strand at x: flat where it starts, then a slow uneven wave. */
   function wy(ln, x) {
     const t = x - ln.waveFrom;
@@ -543,7 +547,12 @@
   function panelCover() {
     const p = $("panel");
     if (p.hidden) return 0;
-    return window.innerWidth <= 760 ? 0 : p.offsetWidth + 16;
+    return window.innerWidth <= 860 ? 0 : p.offsetWidth + 16;
+  }
+  /** On narrow screens the panel is a sheet across the bottom of the picture instead. */
+  function panelCoverY() {
+    const p = $("panel");
+    return p.hidden || window.innerWidth > 860 ? 0 : p.offsetHeight + 8;
   }
 
   function apply() {
@@ -598,7 +607,7 @@
     const { w, h } = vpSize();
     if (!w || !h) return false;
     const k = clampK(Math.min(1, Math.max(0.62, h / (L.height + 40))));
-    const t = { k, x: 252 - (LEFT - COLW * 0.4) * k, y: 6 };
+    const t = { k, x: labelW() - (LEFT - COLW * 0.4) * k, y: 6 };
     animate ? animateTo(t) : ((view = t), apply());
     return true;
   }
@@ -606,7 +615,7 @@
   function centerOn(x, y, k = Math.max(view.k, 0.85)) {
     const { w, h } = vpSize();
     const cw = w - panelCover();
-    animateTo({ k, x: cw / 2 - x * k, y: h / 2 - y * k });
+    animateTo({ k, x: cw / 2 - x * k, y: Math.max(60, (h - panelCoverY()) / 2) - y * k });
   }
 
   function focusTitle(id) {
@@ -786,7 +795,7 @@
     // open on the tuned line, where its own story starts
     const tunedLane = L.lanes.find((l) => l.tuned);
     const x0 = tunedLane && L.ch && tunedLane.sx != null ? tunedLane.sx - COLW * 2 : LEFT - COLW * 0.4;
-    const t = { k, x: 252 - x0 * k, y: 6 };
+    const t = { k, x: labelW() - x0 * k, y: 6 };
     animate ? animateTo(t) : ((view = t), apply());
     return true;
   }

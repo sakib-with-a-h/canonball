@@ -1,0 +1,78 @@
+/* What-If simulator, dressed in the same CRT set as the Explorer.
+ * Loaded after style.css: only the frame and chrome change, not the simulator. */
+:root { --display: "Bebas Neue", "Oswald", Impact, "Arial Narrow", sans-serif; }
+body::after { display: none; } /* the TV glass does the vignette now */
+
+/* header, like the Explorer's */
+.top { background: linear-gradient(180deg, #100b07, var(--bg)); }
+.brand-name { font-family: var(--display); font-weight: 400; font-size: 22px; letter-spacing: 0.1em; color: var(--cream); line-height: 1; }
+.brand-sub { font-size: 8.5px; letter-spacing: 0.26em; color: var(--amber); margin-top: 3px; }
+.ticker { border-radius: 10px; background: #0b0806; }
+
+/* the room, the side panel and the set */
+.layout { background: radial-gradient(ellipse at 50% -10%, #241709 0%, #0b0705 55%, #050302 100%); }
+.side { margin: 14px 0 10px 14px; border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55); }
+.app.side-collapsed .side { margin-left: 0; border-width: 0; }
+.tabs { border-radius: 18px 18px 0 0; overflow: hidden; }
+.tabs button { font-family: var(--display); font-size: 13px; letter-spacing: 0.1em; }
+.tabs button i { font-family: var(--mono); }
+.tabs { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 1fr; }
+
+/* hover cards switch on like a CRT, as on the Explorer */
+.tip { animation: crt-on 0.24s cubic-bezier(0.2, 0.9, 0.25, 1); }
+@keyframes crt-on {
+  0% { transform: scale(0.6, 0.03); filter: brightness(3.5); opacity: 0; }
+  40% { transform: scale(1.02, 0.08); filter: brightness(2.4); opacity: 1; }
+  75% { transform: scale(1, 1.03); filter: brightness(1.25); }
+  100% { transform: none; filter: none; }
+}
+
+.tv {
+  min-width: 0; min-height: 0; display: flex; margin: 14px 16px 10px 14px; padding: 16px; border-radius: 30px;
+  background:
+    repeating-linear-gradient(97deg, rgba(0, 0, 0, 0.07) 0 3px, transparent 3px 11px),
+    linear-gradient(160deg, #4a3523 0%, #2c1f14 40%, #1a120b 100%);
+  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 220, 180, 0.16), inset 0 -3px 0 rgba(0, 0, 0, 0.55);
+}
+.bezel { flex: 1; min-width: 0; min-height: 0; display: flex; padding: 14px; border-radius: 26px; background: linear-gradient(145deg, #0c0907, #211a14); box-shadow: inset 0 3px 10px rgba(0, 0, 0, 0.95), 0 1px 0 rgba(255, 220, 180, 0.1); }
+.screen { position: relative; flex: 1; min-width: 0; min-height: 0; overflow: hidden; border-radius: 40px / 32px; background: #060403; box-shadow: 0 0 0 2px #000, 0 0 50px rgba(255, 140, 40, 0.1); isolation: isolate; }
+.screen > .stage { position: absolute; inset: 0; animation: power-on 0.9s ease-out; }
+@keyframes power-on { 0% { transform: scale(1, 0.006); filter: brightness(6); } 45% { transform: scale(1, 1.03); filter: brightness(1.6); } 100% { transform: none; filter: none; } }
+.glass {
+  position: absolute; inset: 0; z-index: 30; pointer-events: none; border-radius: inherit;
+  background:
+    radial-gradient(ellipse at 28% 10%, rgba(255, 255, 255, 0.07), transparent 38%),
+    radial-gradient(ellipse at center, transparent 58%, rgba(0, 0, 0, 0.55) 100%);
+  box-shadow: inset 0 0 80px rgba(0, 0, 0, 0.85), inset 0 0 10px rgba(0, 0, 0, 0.9);
+  animation: flicker 6s infinite steps(1);
+}
+@keyframes flicker { 0%, 100% { opacity: 1; } 47% { opacity: 0.93; } 48% { opacity: 1; } 82% { opacity: 0.96; } }
+
+/* keep the on-screen controls clear of the rounded glass */
+.map-controls { top: 22px; right: 24px; }
+.hud-left { left: 30px; bottom: 56px; }
+.hud-right { right: 30px; bottom: 56px; }
+.chronicle { bottom: 18px; }
+.inspector { top: 46px; right: 70px; bottom: 18px; }
+
+/* tablets: the panel gets narrower */
+@media (max-width: 960px) {
+  .tv { margin: 10px 10px 8px 10px; padding: 12px; }
+  .side { margin: 10px 0 8px 10px; }
+  .inspector { right: 62px; }
+}
+
+/* phones: a slim set; the side panel is a sheet (see style.css) */
+@media (max-width: 760px) {
+  .side { margin: 0; border-radius: 18px 18px 0 0; }
+  .tv { margin: 4px 4px 2px; padding: 6px; border-radius: 16px; }
+  .bezel { padding: 4px; border-radius: 13px; }
+  .screen { border-radius: 14px / 12px; }
+  .glass { box-shadow: inset 0 0 36px rgba(0, 0, 0, 0.8); }
+  .map-controls { top: 10px; right: 10px; }
+  .chronicle { bottom: 10px; left: 10px; }
+  .brand-text { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .screen > .stage, .glass { animation: none; }
+}
