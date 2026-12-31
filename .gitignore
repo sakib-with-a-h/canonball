@@ -1,0 +1,9 @@
+# Local backups written by server.py
+data/backups/
+# Local tooling
+.claude/
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+_site/

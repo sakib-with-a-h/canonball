@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
+  <meta name="theme-color" content="#090705" />
+  <title>CANONBALL — Multiverse Monitor</title>
+  <meta name="description" content="An unofficial fan-made multiverse simulator. Explore every screen universe, change the past and watch the timelines branch." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23090705'/%3E%3Cpath d='M2 16h28' stroke='%23eef5ff' stroke-width='2.4'/%3E%3Cpath d='M9 16c4 0 5-7 10-9M16 16c4 0 5 7 10 9' fill='none' stroke='%23ff9d3c' stroke-width='1.8'/%3E%3Cpath d='M2 9h28M2 23h28' stroke='%23ff4747' stroke-width='1'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app" id="app">
+    <header class="top">
+      <button class="icon-btn hide-phone" id="btnSide" aria-label="Show or hide the side panel" title="Side panel">☰</button>
+      <div class="brand">
+        <svg class="logo" viewBox="0 0 40 40" aria-hidden="true">
+          <path d="M2 20h36" stroke="#eef5ff" stroke-width="2.6" />
+          <path d="M10 20c6 0 7-9 14-12M18 20c6 0 7 9 14 12" fill="none" stroke="#ff9d3c" stroke-width="2" />
+          <path d="M2 11h36M2 29h36" stroke="#ff4747" stroke-width="1.2" opacity=".8" />
+        </svg>
+        <div class="brand-text">
+          <div class="brand-name">CANONBALL</div>
+          <div class="brand-sub">MULTIVERSE MONITOR</div>
+        </div>
+      </div>
+      <div class="ticker" id="ticker" aria-label="Universe status"><div class="ticker-track" id="tickerTrack"></div></div>
+      <div class="top-actions">
+        <button class="hide-phone" id="btnFaq" title="Questions & answers">? FAQ</button>
+        <button class="hide-phone" id="btnTalk" title="Discuss with other fans">💬 Discuss</button>
+        <button class="primary" id="btnConsole" title="Change the past (N)"><span class="ico">⟲</span><span class="hide-phone"> CHANGE THE PAST</span></button>
+        <button class="icon-btn" id="btnMore" aria-label="More" title="More">⋯</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <aside class="side" id="side">
+        <div class="sheet-grip only-phone" id="sideGrip" aria-hidden="true"></div>
+        <nav class="tabs" role="tablist">
+          <button role="tab" data-tab="chars" class="active"><i>☺</i>PEOPLE</button>
+          <button role="tab" data-tab="lib"><i>▤</i>TITLES</button>
+          <button role="tab" data-tab="holes"><i>⚠</i>HOLES</button>
+          <button role="tab" data-tab="tls"><i>⑂</i>TIMELINES</button>
+          <button role="tab" data-tab="tva"><i>◎</i>TVA</button>
+        </nav>
+
+        <section class="tab-panel active" data-panel="chars">
+          <div class="panel-head">
+            <span class="ph-title">On <b id="focusName">—</b></span>
+            <button class="small" id="btnNewChar" title="Create your own sandbox character">＋ New</button>
+          </div>
+          <div class="filter-row">
+            <select id="rosterUni" aria-label="Which universe's characters"></select>
+          </div>
+          <input class="search" id="charSearch" type="search" placeholder="Search people…" aria-label="Search characters" />
+          <div class="count-line"><b id="charCount">0</b> people</div>
+          <div id="charList" class="list"></div>
+        </section>
+
+        <section class="tab-panel" data-panel="lib">
+          <div class="panel-head"><span class="ph-title">Movies &amp; series</span><span class="count-line"><b id="libCount">0</b></span></div>
+          <div class="filter-row">
+            <select id="libKind" aria-label="Kind">
+              <option value="">All kinds</option>
+              <option value="film">Films</option>
+              <option value="series">Series</option>
+              <option value="animated">Animated</option>
+              <option value="special">Specials</option>
+            </select>
+            <select id="libSort" aria-label="Group by">
+              <option value="universe">By universe</option>
+              <option value="release">By release</option>
+            </select>
+          </div>
+          <input class="search" id="libSearch" type="search" placeholder="Search titles…" aria-label="Search titles" />
+          <div id="libList" class="list"></div>
+        </section>
+
+        <section class="tab-panel" data-panel="holes">
+          <div class="panel-head"><span class="ph-title">Plot holes</span><span class="count-line"><b id="holeCount">0</b></span></div>
+          <p class="hint">Continuity snags, contradictions and unanswered questions, by universe.</p>
+          <input class="search" id="holeSearch" type="search" placeholder="Search plot holes…" aria-label="Search plot holes" />
+          <div id="holeList" class="list"></div>
+        </section>
+
+        <section class="tab-panel" data-panel="tls">
+          <div class="panel-head">
+            <span class="ph-title">Multiverse tree</span>
+            <span class="ph-actions"><button class="small" id="btnShowAll" title="Show every universe and branch">◉ All</button><button class="small" id="btnNewTl">＋ Branch</button></span>
+          </div>
+          <div id="tlList" class="tl-list"></div>
+        </section>
+
+        <section class="tab-panel" data-panel="tva">
+          <div class="card">
+            <label class="switch"><input type="checkbox" id="optTva" checked /><span></span> TVA monitoring</label>
+            <p class="hint">Branches that cross the red line become Nexus events, and the TVA prunes them after a countdown. Anchored branches are safe.</p>
+            <label class="range-row"><span>Red line</span><b id="redLineVal">12</b>
+              <input type="range" id="optRedLine" min="1" max="40" value="12" aria-label="Red line" /></label>
+            <label class="switch"><input type="checkbox" id="optFreeWill" /><span></span> Free will</label>
+            <p class="hint">With the TVA off, branches start sprouting on their own.</p>
+          </div>
+          <div class="card">
+            <div class="card-title">Try a scenario</div>
+            <div id="scenarioList" class="scenario-list"></div>
+          </div>
+          <div class="card">
+            <div class="card-title">Key</div>
+            <div class="legend">
+              <span><i class="lg core"></i>Main timeline</span>
+              <span><i class="lg branch"></i>Branch</span>
+              <span><i class="lg yours"></i>Your branch</span>
+              <span><i class="lg nexus"></i>Nexus</span>
+              <span><i class="lg red"></i>Red line</span>
+              <span><i class="dot canon"></i>Canon</span>
+              <span><i class="dot altered"></i>Altered</span>
+              <span><i class="dot failed"></i>Failed</span>
+              <span><i class="dot new"></i>New</span>
+            </div>
+          </div>
+          <details class="card">
+            <summary class="card-title">Activity log <span id="chronCount2">0</span></summary>
+            <ol class="log" id="chronList2"></ol>
+          </details>
+          <div class="card">
+            <div class="card-title">Community</div>
+            <p class="hint">Questions, theories and corrections. Canonball is open source, so anyone can fork it and help.</p>
+            <div class="btn-grid">
+              <button id="btnFaq2">? FAQ</button>
+              <button id="btnTalk2">💬 Discuss</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title">Data</div>
+            <p class="hint" id="dataInfo"></p>
+            <div class="btn-grid">
+              <a class="btn primary" href="editor/" target="_blank" rel="noopener">✎ Data Studio</a>
+              <button id="btnReloadData">⟳ Reload data</button>
+              <button id="btnExport">⭳ Export branches</button>
+              <button id="btnImport">⭱ Import branches</button>
+              <button id="btnPruneClear">Clear pruned</button>
+              <button id="btnReset" class="danger">Reset sandbox</button>
+            </div>
+            <input type="file" id="importFile" accept="application/json,.json" hidden />
+          </div>
+          <p class="disclaimer-small" id="disclaimer"></p>
+        </section>
+      </aside>
+
+      <section class="stage" id="stage">
+        <svg class="axis" id="axis" aria-hidden="true"></svg>
+        <div class="viewport" id="viewport">
+          <svg id="map" role="application" aria-label="Multiverse map. Drag to pan, scroll to zoom.">
+            <defs>
+              <radialGradient id="portalGrad">
+                <stop offset="0%" stop-color="#fff" stop-opacity=".95" />
+                <stop offset="45%" stop-color="#ff9d3c" stop-opacity=".5" />
+                <stop offset="100%" stop-color="#ff9d3c" stop-opacity="0" />
+              </radialGradient>
+              <clipPath id="revealClip"><rect id="revealRect" x="-10000000" y="-10000000" width="20000000" height="20000000" /></clipPath>
+            </defs>
+            <g id="world">
+              <g id="revealGroup" clip-path="url(#revealClip)">
+                <g id="layerGrid"></g>
+                <g id="layerLines"></g>
+                <g id="layerLife"></g>
+                <g id="layerNodes"></g>
+              </g>
+              <g id="layerFx"></g>
+              <g id="layerPlayhead"></g>
+            </g>
+          </svg>
+          <div class="map-empty" id="mapEmpty" hidden>Every universe is hidden. Open TIMELINES and press ◉ All.</div>
+
+          <div class="map-controls">
+            <button id="btnZoomIn" aria-label="Zoom in" title="Zoom in (+)">+</button>
+            <span id="zoomLabel">100%</span>
+            <button id="btnZoomOut" aria-label="Zoom out" title="Zoom out (−)">−</button>
+            <button id="btnFit" title="Fit everything (F)" aria-label="Fit everything">⤢</button>
+            <button id="btnHome" title="Home view (H)" aria-label="Home view">⌂</button>
+          </div>
+
+          <div class="hud hud-left" id="hudCurrent"></div>
+          <div class="hud hud-right" id="hudCounts"></div>
+          <button class="replay-stop" id="btnStopReplay" hidden>■ STOP REPLAY</button>
+
+          <footer class="chronicle collapsed" id="chronicle">
+            <button class="chron-toggle" id="btnChron" aria-label="Activity log"><b>LOG</b> <span id="chronCount">0</span> <em id="chronLast"></em></button>
+            <ol class="log" id="chronList"></ol>
+          </footer>
+        </div>
+
+        <aside class="inspector" id="inspector" hidden>
+          <div class="insp-grip" id="inspGrip" aria-hidden="true"></div>
+          <button class="icon-btn insp-close" id="btnCloseInsp" aria-label="Close">✕</button>
+          <div id="inspBody"></div>
+        </aside>
+      </section>
+    </main>
+
+    <aside class="community" id="community" hidden aria-label="FAQ and discussion">
+      <div class="sheet-grip only-phone" id="comGrip" aria-hidden="true"></div>
+      <header class="com-head">
+        <div class="com-tabs" role="tablist">
+          <button data-ctab="faq" class="active" role="tab">? FAQ</button>
+          <button data-ctab="talk" role="tab">💬 Discuss</button>
+        </div>
+        <button class="icon-btn" id="btnCloseCom" aria-label="Close">✕</button>
+      </header>
+      <div class="com-body">
+        <section class="com-pane active" data-cpane="faq">
+          <input type="search" id="faqSearch" class="search" placeholder="Search the FAQ…" aria-label="Search the FAQ" />
+          <div id="faqList"></div>
+        </section>
+        <section class="com-pane" data-cpane="talk">
+          <div class="thread-bar"><select id="threadSel" aria-label="Thread"></select><span id="chatLinkSlot"></span></div>
+          <div id="talkInfo"></div>
+          <div id="giscusBox" class="giscus-box"></div>
+        </section>
+      </div>
+      <footer class="com-foot" id="comFoot"></footer>
+    </aside>
+
+    <nav class="bottom-nav" id="bottomNav" aria-label="Sections">
+      <button data-nav="map" class="active"><i>◉</i>Map</button>
+      <button data-nav="chars"><i>☺</i>People</button>
+      <button data-nav="lib"><i>▤</i>Titles</button>
+      <button data-nav="holes"><i>⚠</i>Holes</button>
+      <button data-nav="tls"><i>⑂</i>Lines</button>
+      <button data-nav="tva"><i>◎</i>TVA</button>
+    </nav>
+  </div>
+
+  <div class="boot" id="bootScreen"><div class="boot-card"><div class="boot-title">CONNECTING TO THE MULTIVERSE…</div><div class="boot-bar"><i></i></div></div></div>
+  <div class="tip" id="tip" hidden></div>
+  <div class="context-menu" id="ctxMenu" role="menu"></div>
+  <div class="modal-root" id="modalRoot"></div>
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+  <div class="drawer-scrim" id="drawerScrim"></div>
+
+  <script src="config.js"></script>
+  <script src="engine.js"></script>
+  <script src="data.js"></script>
+  <script src="community.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,94 @@
+{
+  "format": "canonball-faq",
+  "sections": [
+    {
+      "title": "The basics",
+      "items": [
+        {
+          "q": "What is Canonball?",
+          "a": "A fan-made multiverse monitor. Every universe from the films and series is a glowing main line, and each branch reality peels off it. You can change the past (send someone back in time, drop a new person in, or remove someone) and watch the timelines branch.\n\nIt's an unofficial, open-source fan project. It isn't affiliated with or endorsed by Marvel, Disney, Sony or any studio."
+        },
+        {
+          "q": "How do I change the past?",
+          "a": "Press **Change the past** at the top, or tap any marker on the map and pick **Send back**, **Drop in** or **Remove**. Choose who, when and which timeline. The preview tells you what will change before you commit."
+        },
+        {
+          "q": "Is anything I do saved? Can other people see it?",
+          "a": "Your branches live only in your own browser (local storage). Nobody else sees them, and nothing is uploaded. Use **Export branches** in the TVA tab to keep a copy or share a file with a friend."
+        }
+      ]
+    },
+    {
+      "title": "Time travel rules",
+      "items": [
+        {
+          "q": "Why doesn't changing the past rewrite the original timeline?",
+          "a": "Canonball follows the rules the later films and the Loki series settled on: going back and changing something doesn't edit your own past. It creates a **new branch**, and the timeline you left keeps going as it was."
+        },
+        {
+          "q": "What happens with the grandfather paradox?",
+          "a": "There's no paradox. If you erase a parent before a child's birth year, that child simply never exists **in that branch**. The original timeline still has them."
+        },
+        {
+          "q": "What is a variant?",
+          "a": "A time traveller goes home after the trip, but a copy of them stays behind in the branch they made. That copy is a variant, drawn with a dashed lifeline."
+        },
+        {
+          "q": "What are the red lines and Nexus events?",
+          "a": "Each main line has two red lines around it. Change a branch so much that it drifts past the limit (set in the TVA tab) and it becomes a **Nexus event**: it turns red, gets a NEXUS burst, and the TVA prunes it after a countdown. You can **anchor** a branch to protect it, or turn the TVA off completely."
+        },
+        {
+          "q": "How do I undo a branch?",
+          "a": "Select it and choose **Close branch**. This returns what was taken and folds the branch back into its parent, the way the stones were returned. **Prune** deletes it instead, the TVA way."
+        }
+      ]
+    },
+    {
+      "title": "The data",
+      "items": [
+        {
+          "q": "Where does the timeline data come from?",
+          "a": "Everything lives in one file, `data/multiverse.json`. The summaries, plot holes and character notes are written in our own words by contributors, with on-screen dates as the source. Where films disagree about years, the event is marked as an approximate year."
+        },
+        {
+          "q": "I found a mistake. How do I fix it?",
+          "a": "Open the **Data Studio** (the ✎ button in the TVA tab). Right-click to add or change movies, timelines, characters and events, then save. On the hosted site, saving downloads a new `multiverse.json`. Put it in your fork and open a pull request. You can also use **Report a mistake** in the Discuss panel."
+        },
+        {
+          "q": "What counts as a plot hole here?",
+          "a": "A continuity snag a viewer would notice: dates that don't line up, rules that change between films, or questions a story never answers. They're collected in the **Holes** tab. They're meant to be fun to argue about, not a takedown."
+        }
+      ]
+    },
+    {
+      "title": "Pictures, logos and copyright",
+      "items": [
+        {
+          "q": "Why are there no official posters, logos or character photos?",
+          "a": "Those belong to the studios, and putting them in a public repository is exactly what gets fan projects taken down. Canonball draws its own artwork instead: generated covers, crests and silhouette portraits built from each character's colour and type. Names and short descriptions are used only to refer to the works."
+        },
+        {
+          "q": "Can I add my own artwork?",
+          "a": "Yes, if you have the right to share it. Titles and characters have an optional **image** field with a **credit** line. Use your own fan art, or art with an open licence such as CC0 or CC BY, and credit it properly. Official posters, stills, screenshots, promo art and logos aren't accepted."
+        }
+      ]
+    },
+    {
+      "title": "Open source",
+      "items": [
+        {
+          "q": "Can I fork it, change it and host my own copy?",
+          "a": "Yes. The code is MIT licensed, and the written data is CC BY 4.0. Fork the repository, edit `config.js` to point at your fork, and turn on GitHub Pages. The README explains the steps."
+        },
+        {
+          "q": "How do I run it on my computer?",
+          "a": "Install Python 3 and run `python server.py` in the project folder, then open http://127.0.0.1:8765. With that server, the Data Studio saves straight into the data file and the site reloads by itself."
+        },
+        {
+          "q": "Where do the discussion threads live?",
+          "a": "In the repository's GitHub Discussions, shown here through giscus. You sign in with GitHub to post, and every movie, universe and character can have its own thread."
+        }
+      ]
+    }
+  ]
+}

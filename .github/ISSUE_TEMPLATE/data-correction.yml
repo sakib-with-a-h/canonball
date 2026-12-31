@@ -1,0 +1,24 @@
+name: Data correction
+description: A wrong date, a missing movie or character, or a plot hole to add
+title: "Data: "
+labels: [data]
+body:
+  - type: input
+    id: what
+    attributes:
+      label: Which title, character or event?
+    validations:
+      required: true
+  - type: textarea
+    id: wrong
+    attributes:
+      label: What's wrong or missing?
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: Source
+      description: An on-screen date, a line of dialogue with a timestamp, or an official timeline reference. Please don't paste copyrighted text.
+    validations:
+      required: true
