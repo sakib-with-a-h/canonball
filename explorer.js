@@ -37,8 +37,8 @@
     st.trace = q.get("trace") || "";
     st.branches = q.get("branches") !== "0";
     st.ch = q.get("ch") || "";
-    const t = q.get("title"), c = q.get("char"), u = q.get("universe"), e = q.get("event");
-    st.sel = t ? { type: "title", id: t } : c ? { type: "char", id: c } : u ? { type: "universe", id: u } : e ? { type: "event", id: e } : null;
+    const t = q.get("title"), c = q.get("char"), u = q.get("universe"), e = q.get("event"), n = q.get("nexus");
+    st.sel = t ? { type: "title", id: t } : c ? { type: "char", id: c } : u ? { type: "universe", id: u } : e ? { type: "event", id: e } : n ? { type: "nexus", id: n } : null;
   }
 
   function writeUrl() {
@@ -61,7 +61,8 @@
   const FAM = new Map(); // root id -> [character ids]
   const APPEAR = new Map(); // root id -> Set of title ids
   let GROUPS = [];
-  let CHANNELS = []; // universe ids; channel n is CHANNELS[n - 1], channel 0 is everything
+  let CHANNELS = [];
+  const LINKS = new Map(); // event id -> universe ids it creates, closes, or jumps to (for time-travel arcs) // universe ids; channel n is CHANNELS[n - 1], channel 0 is everything
   let SEARCH = [];
 
   function isoToday() {
@@ -96,6 +97,17 @@
       }
     }
     GROUPS = [...new Set(doc.universes.map((u) => u.group || "Other"))];
+    LINKS.clear();
+    const link = (eid, uid) => {
+      if (!eid || !uid) return;
+      if (!LINKS.has(eid)) LINKS.set(eid, new Set());
+      LINKS.get(eid).add(uid);
+    };
+    for (const u of doc.universes) (link(u.causedBy, u.id), link(u.closedBy, u.id));
+    for (const e of doc.events) {
+      const to = e.leadsTo && IX.e.get(e.leadsTo);
+      if (to) (link(e.id, to.universe), link(to.id, e.universe));
+    }
     // channels: every universe, roots in group order, each followed by its branches
     CHANNELS = [];
     const gi = (u) => GROUPS.indexOf(u.group || "Other");
@@ -168,13 +180,25 @@
       vis = DOC.universes.filter((u) => fam.has(u.id) || u.id === ghostId);
     } else vis = DOC.universes.filter((u) => !st.group || (u.group || "Other") === st.group);
     const visSet = new Set(vis.map((u) => u.id));
-    const withEvents = !!ch && story;
     const cut = ghostId != null && ch.divergeYear != null ? ch.divergeYear : Infinity;
+    const hasTitles = new Set(DOC.titles.map((t) => t.universe));
+    // which events get a node: everything on a channel; in the overview, the events of branches and
+    // title-less universes, plus the moments that create, close or jump between timelines
+    const linked = (e) => [...(LINKS.get(e.id) || [])].some((id) => id !== e.universe && visSet.has(id) && id !== ghostId);
+    const showEv = (e) => {
+      if (!story || !eventsOf.has(e.universe)) return false;
+      if (e.universe === ghostId) return e.year <= cut || linked(e);
+      if (ch) return true;
+      const u = IX.u.get(e.universe);
+      if (linked(e)) return true;
+      if (u.parent && IX.u.has(u.parent)) return st.branches;
+      return !hasTitles.has(u.id);
+    };
 
     const titlesOf = new Map(vis.map((u) => [u.id, []]));
     const eventsOf = new Map(vis.map((u) => [u.id, []]));
     for (const t of DOC.titles) if (titlesOf.has(t.universe) && (t.universe !== ghostId || sKey(t) <= cut)) titlesOf.get(t.universe).push(t);
-    if (withEvents) for (const e of DOC.events) if (eventsOf.has(e.universe) && (e.universe !== ghostId || e.year <= cut)) eventsOf.get(e.universe).push(e);
+    for (const e of DOC.events) if (showEv(e)) eventsOf.get(e.universe).push(e);
     for (const list of titlesOf.values()) list.sort(cmp);
     const evOrder = new Map(DOC.events.map((e, i) => [e.id, i]));
     const order = [...titlesOf.values()].flat().sort(cmp);
@@ -191,7 +215,7 @@
     const gi = (u) => GROUPS.indexOf(u.group || "Other");
     roots.sort((a, b) => gi(a) - gi(b));
     const showLane = (u) =>
-      ch ? titlesOf.get(u.id).length + eventsOf.get(u.id).length > 0 || u.id === ch.id : titlesOf.get(u.id).length > 0 || (story && st.branches && u.parent && visSet.has(u.parent));
+      titlesOf.get(u.id).length + eventsOf.get(u.id).length > 0 || (ch ? u.id === ch.id : story && st.branches && u.parent && visSet.has(u.parent));
     const lanes = [];
     const walk = (u, depth) => {
       if (showLane(u)) {
@@ -251,6 +275,20 @@
       ln.lastReleased = ln.x1;
     }
 
+    // TVA strands: every line wavers a little; branches swing more. Nodes sit on the wave.
+    for (const ln of lanes) {
+      ln.amp = ln.u.kind === "sacred" ? 3.5 : ln.parent ? 9 : 5;
+      ln.wl = 210 + (A.hashStr(ln.u.id) % 70);
+      if (ln.parent && ln.sx != null) {
+        const first = ln.items.length ? pos.get(ln.items[0].id).x : ln.x1;
+        ln.cl = Math.max(30, Math.min(COLW * 1.1, first - ln.sx - 8));
+        ln.waveFrom = ln.sx + ln.cl;
+      } else ln.waveFrom = ln.x0;
+    }
+    for (const p of pos.values()) p.y = wy(p.lane, p.x);
+    const forks = new Map();
+    for (const ln of lanes) if (ln.parent && ln.sx != null && !ln.ghost) forks.set(ln.u.id, { x: ln.sx, y: wy(ln.parent, ln.sx), lane: ln });
+
     // MCU phases (release order only: in story order they interleave)
     const bands = [];
     if (!story) {
@@ -267,7 +305,23 @@
     }
 
     const width = Math.max(LEFT + 400, ...lanes.map((l) => l.x1 + 120));
-    L = { lanes, pos, width, height: y + 30, order, bands, colX, ch, story };
+    L = { lanes, pos, width, height: y + 30, order, bands, colX, ch, story, forks };
+  }
+
+  /** The y of a lane's strand at x: flat where it starts, then a slow uneven wave. */
+  function wy(ln, x) {
+    const t = x - ln.waveFrom;
+    if (t <= 0 || !ln.amp) return ln.y;
+    const env = Math.min(1, t / 120);
+    const w = (2 * Math.PI) / ln.wl;
+    return ln.y + ln.amp * env * (Math.sin(t * w) * 0.8 + Math.sin(t * w * 2.3 + 1.1) * 0.25 * Math.sin(t * w * 0.5));
+  }
+
+  /** A strand from a to b as SVG path commands (move = start a new subpath). */
+  function strand(ln, a, b, move) {
+    let d = "";
+    for (let x = a; x < b; x += 8) d += `${d || !move ? " L" : "M"}${x.toFixed(1)} ${wy(ln, x).toFixed(1)}`;
+    return d + `${d || !move ? " L" : "M"}${b.toFixed(1)} ${wy(ln, b).toFixed(1)}`;
   }
 
   /** Where a branch leaves its parent line: between the parent's items that bracket the divergence year. */
@@ -315,26 +369,88 @@
       const c = ln.u.color;
       const sacred = ln.u.kind === "sacred";
       const has = ln.items.length > 0;
-      const cls = `line${sacred ? " sacred" : ""}${has ? "" : " stub"}${ln.ghost ? " ghost" : ""}`;
-      let d;
+      const closed = !!ln.u.closedBy && !ln.ghost && IX.e.has(ln.u.closedBy);
+      const cls = `line${sacred ? " sacred" : ""}${has ? "" : " stub"}${ln.ghost ? " ghost" : ""}${ln.parent ? " branch" : ""}`;
+      let head = "";
       if (ln.parent && ln.sx != null) {
-        const py = ln.parent.y;
-        const first = has ? L.pos.get(ln.items[0].id).x : ln.x1;
-        const cl = Math.max(30, Math.min(COLW * 1.1, first - ln.sx - 8));
-        d = `M${ln.sx} ${py} C${ln.sx + cl * 0.55} ${py} ${ln.sx + cl * 0.45} ${ln.y} ${ln.sx + cl} ${ln.y}`;
-      } else d = `M${ln.x0} ${ln.y}`;
-      const solidEnd = has ? (ln.lastReleased != null ? ln.lastReleased : ln.x0) : ln.x1;
-      if (has && ln.lastReleased == null && ln.parent) {
-        out.push(`<path class="${cls} soon" d="${d} H${ln.x1}" stroke="${c}"/>`); // only upcoming titles
-        continue;
+        const py = wy(ln.parent, ln.sx);
+        head = `M${ln.sx} ${py} C${ln.sx + ln.cl * 0.55} ${py} ${ln.sx + ln.cl * 0.45} ${ln.y} ${ln.sx + ln.cl} ${ln.y}`;
       }
-      out.push(`<path class="${cls}" d="${d} H${Math.max(solidEnd, ln.sx != null ? ln.sx + 30 : ln.x0)}" stroke="${c}" ${sacred && !ln.ghost ? 'filter="url(#glow)"' : ""}/>`);
-      if (has && solidEnd < ln.x1 && !ln.ghost) out.push(`<path class="line soon" d="M${solidEnd} ${ln.y} H${ln.x1}" stroke="${c}"/>`);
-      if (ln.ghost) out.push(`<text class="stub-label" x="${ln.x1 + 10}" y="${ln.y + 4}" fill="${c}">CONTINUES ON CH ${chNum(ln.u.id)}</text>`);
-      else if (!has) out.push(`<circle class="stub-end" cx="${ln.x1}" cy="${ln.y}" r="3.5" fill="${c}"/><text class="stub-label" x="${ln.x1 + 10}" y="${ln.y + 4}" fill="${c}">BRANCH · TUNE IN FOR ITS EVENTS</text>`);
-      if (ln.parent && ln.sx != null) out.push(`<circle class="fork" cx="${ln.sx}" cy="${ln.parent.y}" r="4" fill="#0b0704" stroke="${c}" stroke-width="2"/>`);
+      const from = ln.waveFrom;
+      const solidEnd = has ? (ln.lastReleased != null ? ln.lastReleased : from) : ln.x1;
+      if (has && ln.lastReleased == null && ln.parent) {
+        out.push(`<path class="${cls} soon" d="${head}${strand(ln, from, ln.x1, !head)}" stroke="${c}"/>`); // only upcoming titles
+      } else {
+        const end = Math.max(solidEnd, from + 30);
+        out.push(`<path class="${cls}" d="${head}${strand(ln, from, end, !head)}" stroke="${c}" ${sacred && !ln.ghost ? 'filter="url(#glow)"' : ""}/>`);
+        if (has && end < ln.x1 && !ln.ghost) out.push(`<path class="line soon" d="${strand(ln, end, ln.x1, true)}" stroke="${c}"/>`);
+      }
+      const ex = ln.x1, ey = wy(ln, ln.x1);
+      if (ln.ghost) out.push(`<text class="stub-label" x="${ex + 10}" y="${ey + 4}" fill="${c}">CONTINUES ON CH ${chNum(ln.u.id)}</text>`);
+      else if (closed) out.push(`<g class="cap" transform="translate(${ex},${ey})"><path d="M-5 -5 L5 5 M5 -5 L-5 5" stroke="${c}"/><text x="12" y="4">BRANCH CLOSED</text></g>`);
+      else if (!has) out.push(`<circle class="stub-end" cx="${ex}" cy="${ey}" r="3.5" fill="${c}"/><text class="stub-label" x="${ex + 10}" y="${ey + 4}" fill="${c}">NO EVENTS ON RECORD YET</text>`);
     }
     $("gLines").innerHTML = out.join("");
+    renderTravel();
+  }
+
+  /** Dashed arcs for time travel: what created a branch, what closed it, and jumps between moments. */
+  function renderTravel() {
+    const out = [];
+    const at = (id) => L.pos.get("ev:" + id);
+    const arc = (a, b, label, cls, key, tipText) => {
+      const dx = b.x - a.x;
+      const lift = Math.min(230, 46 + Math.abs(dx) * 0.16);
+      const top = Math.min(a.y, b.y) - lift;
+      const d = `M${a.x.toFixed(1)} ${a.y.toFixed(1)} C${a.x.toFixed(1)} ${top.toFixed(1)} ${b.x.toFixed(1)} ${top.toFixed(1)} ${b.x.toFixed(1)} ${b.y.toFixed(1)}`;
+      const mx = (a.x + b.x) / 2;
+      const my = 0.25 * Math.min(a.y, b.y) + 0.75 * top;
+      out.push(`<g class="travel ${cls}" data-arc="${esc(key)}" data-tip="${esc(tipText)}">
+        <path class="arc-hit" d="${d}"/><path class="arc" d="${d}" marker-end="url(#arrow-${cls})"/>
+        <text class="arc-lbl" x="${mx.toFixed(1)}" y="${(my - 5).toFixed(1)}" text-anchor="middle">${esc(label)}</text></g>`);
+    };
+    for (const ln of L.lanes) {
+      if (ln.ghost) continue;
+      const u = ln.u;
+      const f = L.forks.get(u.id);
+      const cause = u.causedBy && IX.e.get(u.causedBy);
+      if (f && cause && at(cause.id)) {
+        const back = cause.year > (u.divergeYear ?? cause.year);
+        arc(at(cause.id), f, back ? `TIME TRAVEL ${fmtYear(cause.year)} → ${fmtYear(u.divergeYear)}` : "BRANCHES OFF", "cause", "event:" + cause.id, `${cause.title} creates “${u.name}”`);
+      }
+      const close = u.closedBy && IX.e.get(u.closedBy);
+      if (close && at(close.id)) arc(at(close.id), { x: ln.x1, y: wy(ln, ln.x1) }, "RETURNED · CLOSED", "close", "event:" + close.id, `${close.title} closes “${u.name}”`);
+    }
+    for (const e of DOC.events) {
+      if (!e.leadsTo || !at(e.id) || !at(e.leadsTo)) continue;
+      const to = IX.e.get(e.leadsTo);
+      arc(at(e.id), at(to.id), `JUMP ${fmtYear(e.year)} → ${fmtYear(to.year)}`, "jump", "event:" + e.id, `${e.title} → ${to.title}`);
+    }
+    $("gTravel").innerHTML = out.join("");
+  }
+
+  /** The comic-book starburst that marks a Nexus event: where a timeline branches. */
+  function burst() {
+    const pts = [];
+    const n = 11;
+    for (let i = 0; i < n * 2; i++) {
+      const a = (Math.PI * i) / n - Math.PI / 2;
+      const r = i % 2 ? 10 + ((i * 7) % 3) : 17 + ((i * 13) % 4);
+      pts.push(`${(Math.cos(a) * r * 1.45).toFixed(1)},${(Math.sin(a) * r).toFixed(1)}`);
+    }
+    return pts.join(" ");
+  }
+  const BURST = burst();
+
+  function renderNexus() {
+    const out = [];
+    for (const [id, f] of L.forks) {
+      const u = IX.u.get(id);
+      const sel = st.sel && st.sel.type === "nexus" && st.sel.id === id;
+      out.push(`<g class="nexus${sel ? " sel" : ""}" data-nexus="${esc(id)}" transform="translate(${f.x.toFixed(1)},${f.y.toFixed(1)})" style="--c:${u.color}">
+        <g class="nexus-burst"><polygon points="${BURST}"/><text y="3.5" transform="rotate(-8)">NEXUS</text></g></g>`);
+    }
+    $("gNexus").innerHTML = out.join("");
   }
 
   function wrap(text, max = 15, lines = 2) {
@@ -411,6 +527,7 @@
     }
     $("gNodes").innerHTML = out.join("");
     $("gTrace").innerHTML = "";
+    renderNexus();
     $("map").classList.toggle("tracing", !!tr);
   }
 
@@ -786,6 +903,10 @@
       requestAnimationFrame(() => focusTitle(s.id));
     }
     if (center && s.type === "universe") focusLane(s.id);
+    if (center && s.type === "nexus") {
+      const f = L.forks.get(s.id);
+      if (f) requestAnimationFrame(() => centerOn(f.x, f.y));
+    }
     if (center && s.type === "event") {
       const p = L.pos.get("ev:" + s.id);
       if (p) requestAnimationFrame(() => centerOn(p.x, p.y));
@@ -812,6 +933,7 @@
     else if (s && s.type === "universe" && IX.u.has(s.id)) html = universePanel(IX.u.get(s.id));
     else if (s && s.type === "char" && IX.c.has(s.id)) html = charPanel(IX.c.get(s.id));
     else if (s && s.type === "event" && IX.e.has(s.id)) html = eventPanel(IX.e.get(s.id));
+    else if (s && s.type === "nexus" && IX.u.has(s.id)) html = nexusPanel(IX.u.get(s.id));
     panel.hidden = !html;
     $("stage").classList.toggle("has-panel", !!html);
     if (html) {
@@ -963,10 +1085,57 @@
       ${e.desc ? `<p class="p-plot">${esc(e.desc)}</p>` : ""}
       ${cast.length ? `<section class="p-sec"><h4>Who's there</h4><div class="chips-wrap">${cast.map((id) => personChip(id, IX.c.get(id)?.role || "hero")).join("")}</div></section>` : ""}
       ${e.kills.length ? `<section class="p-sec"><h4>Dies or disappears here</h4><div class="chips-wrap">${e.kills.map((id) => personChip(id, "villain")).join("")}</div></section>` : ""}
+      ${travelSec(e)}
       ${t ? `<section class="p-sec"><h4>Seen in</h4><ol class="p-list"><li><button data-go="title:${esc(t.id)}">${A.badgeSvg(t, uniColor(t.universe), "mini-badge")}<span>${esc(t.name)}</span><small>${esc(fmtDate(t.released))}</small></button></li></ol></section>` : ""}
       ${actions([
         `<a class="btn primary" href="whatif/?universe=${encodeURIComponent(u.id)}" title="Change what happens here in the What-If simulator">⟲ Change this</a>`,
         discussBtn("event:" + e.id, e.title)
+      ])}`;
+  }
+
+  const evRow = (e) => `<li><button data-go="event:${esc(e.id)}"><span class="ev-dot" style="--c:${uniColor(e.universe)}">◆</span><span>${esc(e.title)}</span><small>${esc(e.outsideTime ? "outside time" : fmtYear(e.year))}</small></button></li>`;
+  const nexusRow = (u) => `<li><button data-go="nexus:${esc(u.id)}"><span class="nx-dot">✸</span><span>${esc(u.name)}</span><small>${esc(u.divergeYear != null ? fmtYear(u.divergeYear) : "")}</small></button></li>`;
+
+  /** The time-travel links of an event: branches it creates or closes, and jumps to or from it. */
+  function travelSec(e) {
+    const made = DOC.universes.filter((u) => u.causedBy === e.id);
+    const closed = DOC.universes.filter((u) => u.closedBy === e.id);
+    const to = e.leadsTo && IX.e.get(e.leadsTo);
+    const from = DOC.events.filter((x) => x.leadsTo === e.id);
+    if (!made.length && !closed.length && !to && !from.length) return "";
+    return `<section class="p-sec travel-sec"><h4>Time travel</h4>
+      ${made.length ? `<p class="p-note">Creates ${made.length === 1 ? "a branch" : made.length + " branches"}:</p><ol class="p-list">${made.map(nexusRow).join("")}</ol>` : ""}
+      ${closed.length ? `<p class="p-note">Closes ${closed.length === 1 ? "a branch" : closed.length + " branches"}:</p><ol class="p-list">${closed.map(nexusRow).join("")}</ol>` : ""}
+      ${to ? `<p class="p-note">Jumps to:</p><ol class="p-list">${evRow(to)}</ol>` : ""}
+      ${from.length ? `<p class="p-note">Arrivals from:</p><ol class="p-list">${from.map(evRow).join("")}</ol>` : ""}
+    </section>`;
+  }
+
+  /** A Nexus event: the moment a timeline branches off its parent. */
+  function nexusPanel(u) {
+    const p = IX.u.get(u.parent);
+    const cause = u.causedBy && IX.e.get(u.causedBy);
+    const close = u.closedBy && IX.e.get(u.closedBy);
+    const evs = DOC.events.filter((e) => e.universe === u.id);
+    const titles = DOC.titles.filter((t) => t.universe === u.id).sort(cmp);
+    return `<div class="p-head uni" style="--c:${u.color}">
+        <div class="crest nexus-crest"><svg viewBox="-30 -22 60 44" aria-hidden="true"><polygon points="${BURST}"/><text y="3.5" transform="rotate(-8)">NEXUS</text></svg></div>
+        <div class="p-head-text">
+          <div class="p-kicker nexus-kick">NEXUS EVENT${u.divergeYear != null ? " · " + esc(fmtYear(u.divergeYear)) : ""}</div>
+          <h2>${esc(u.name)}</h2>
+          ${p ? `<span class="p-note">branches off ${chipUni(p.id)}</span>` : ""}
+        </div>
+      </div>
+      ${u.summary ? `<p class="p-plot">${esc(u.summary)}</p>` : ""}
+      ${cause ? `<section class="p-sec"><h4>What caused it</h4><ol class="p-list">${evRow(cause)}</ol></section>` : ""}
+      ${evs.length ? `<section class="p-sec"><h4>What happens on this branch</h4><ol class="p-list">${evs.map(evRow).join("")}</ol></section>` : ""}
+      ${titles.length ? `<section class="p-sec"><h4>Titles</h4><ol class="p-list">${titles.map((t) => `<li><button data-go="title:${esc(t.id)}">${A.badgeSvg(t, u.color, "mini-badge")}<span>${esc(t.name)}</span><small>${esc(year(t.released))}</small></button></li>`).join("")}</ol></section>` : ""}
+      ${close ? `<section class="p-sec"><h4>Branch closed</h4><ol class="p-list">${evRow(close)}</ol></section>` : ""}
+      ${u.canon ? `<p class="p-note canon-note">${esc(u.canon)}</p>` : ""}
+      ${actions([
+        `<button class="btn primary" data-tune="${esc(u.id)}">📺 Tune to CH ${chNum(u.id)}</button>`,
+        `<a class="btn" href="whatif/?universe=${encodeURIComponent(u.id)}">⟲ What if…?</a>`,
+        discussBtn("universe:" + u.id, u.name)
       ])}`;
   }
 
@@ -1112,9 +1281,23 @@
     else if (type === "event") {
       const e = IX.e.get(id);
       if (!e) return;
-      if (st.ch !== e.universe || st.order !== "story") {
+      if (!L.pos.has("ev:" + id) && (st.ch !== e.universe || st.order !== "story")) {
         st.order = "story";
         tune(e.universe, { keepSel: true });
+      }
+      select({ type, id }, { center: true });
+    } else if (type === "nexus") {
+      if (!L.forks.has(id)) {
+        if (st.ch || st.order !== "story") {
+          st.order = "story";
+          tune(id, { keepSel: true });
+        } else {
+          st.group = "";
+          st.branches = true;
+          $("optBranches").checked = true;
+          renderChips();
+          render();
+        }
       }
       select({ type, id }, { center: true });
     } else if (type === "universe") {
@@ -1129,8 +1312,26 @@
   }
 
   // ------------------------------------------------------------ tooltip
+  let tipKey = "";
+  let tipHide = 0;
   function showTip(node) {
     const tip = $("tip");
+    clearTimeout(tipHide);
+    const key = node.dataset.ev || node.dataset.id || node.dataset.nexus || node.dataset.arc + node.dataset.tip;
+    if (key === tipKey && tip.classList.contains("show")) return; // still on the same thing: leave it be
+    tipKey = key;
+    if (node.dataset.nexus) {
+      const u = IX.u.get(node.dataset.nexus);
+      const p = u && IX.u.get(u.parent);
+      const cause = u && u.causedBy && IX.e.get(u.causedBy);
+      if (!u) return;
+      tip.innerHTML = `<div class="tip-nexus">NEXUS</div><div><b>${esc(u.name)}</b><small>Branches off ${esc(p ? p.name : "?")}${u.divergeYear != null ? " in " + esc(fmtYear(u.divergeYear)) : ""}</small>${cause ? `<small class="dim">Caused by: ${esc(cause.title)}</small>` : ""}</div>`;
+      return placeTip(node);
+    }
+    if (node.dataset.arc) {
+      tip.innerHTML = `<div class="tip-travel">⟲</div><div><b>Time travel</b><small>${esc(node.dataset.tip || "")}</small></div>`;
+      return placeTip(node, true);
+    }
     if (node.dataset.ev) {
       const e = IX.e.get(node.dataset.ev);
       if (!e) return;
@@ -1144,18 +1345,31 @@
     placeTip(node);
   }
 
-  function placeTip(node) {
+  /** Put the card next to what it describes, then switch it on like a CRT (no sliding in from a corner). */
+  function placeTip(node, atPointer = false) {
     const tip = $("tip");
-    tip.hidden = false;
-    const r = node.getBoundingClientRect();
+    const hit = node.querySelector(".shape, polygon") || node;
+    const r = atPointer && lastPointer ? { left: lastPointer.x, right: lastPointer.x, top: lastPointer.y - 6, bottom: lastPointer.y + 6, width: 0 } : hit.getBoundingClientRect();
     const tw = tip.offsetWidth, th = tip.offsetHeight;
     let x = r.left + r.width / 2 - tw / 2;
-    let y = r.top - th - 12;
-    if (y < 70) y = r.bottom + 12;
+    let y = r.top - th - 14;
+    if (y < 70) y = r.bottom + 14;
     x = Math.max(8, Math.min(window.innerWidth - tw - 8, x));
-    tip.style.transform = `translate(${x}px, ${y}px)`;
+    tip.style.left = `${Math.round(x)}px`;
+    tip.style.top = `${Math.round(y)}px`;
+    tip.classList.remove("show");
+    void tip.offsetWidth; // restart the switch-on for each new card
+    tip.classList.add("show");
   }
-  const hideTip = () => ($("tip").hidden = true);
+  let lastPointer = null;
+  addEventListener("pointermove", (e) => (lastPointer = { x: e.clientX, y: e.clientY }), { passive: true });
+  function hideTip() {
+    clearTimeout(tipHide);
+    tipHide = setTimeout(() => {
+      $("tip").classList.remove("show");
+      tipKey = "";
+    }, 90);
+  }
 
   // ------------------------------------------------------------ input
   function bind() {
@@ -1178,7 +1392,7 @@
     });
     vp.addEventListener("pointermove", (e) => {
       if (!pointers.has(e.pointerId)) {
-        const n = e.target.closest && e.target.closest(".node");
+        const n = e.target.closest && e.target.closest(".node, .nexus, .travel");
         if (n) showTip(n);
         else hideTip();
         return;
@@ -1207,8 +1421,10 @@
       vp.classList.remove("panning");
       if (pointers.size < 2) pinch = null;
       if (drag && !drag.moved && e.type === "pointerup") {
-        const n = drag.target.closest && drag.target.closest(".node");
-        if (n && n.dataset.ev) select({ type: "event", id: n.dataset.ev });
+        const n = drag.target.closest && drag.target.closest(".node, .nexus, .travel");
+        if (n && n.dataset.nexus) select({ type: "nexus", id: n.dataset.nexus });
+        else if (n && n.dataset.arc) go(n.dataset.arc);
+        else if (n && n.dataset.ev) select({ type: "event", id: n.dataset.ev });
         else if (n) select({ type: "title", id: n.dataset.id });
       }
       drag = null;
@@ -1469,7 +1685,7 @@
 
   function refreshAll() {
     if (st.sel) {
-      const ok = st.sel.type === "title" ? IX.t.has(st.sel.id) : st.sel.type === "char" ? IX.c.has(st.sel.id) : st.sel.type === "event" ? IX.e.has(st.sel.id) : IX.u.has(st.sel.id);
+      const ok = st.sel.type === "title" ? IX.t.has(st.sel.id) : st.sel.type === "char" ? IX.c.has(st.sel.id) : st.sel.type === "event" ? IX.e.has(st.sel.id) : st.sel.type === "nexus" ? IX.u.has(st.sel.id) && !!IX.u.get(st.sel.id).parent : IX.u.has(st.sel.id);
       if (!ok) st.sel = null;
     }
     renderChips();

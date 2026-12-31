@@ -138,7 +138,8 @@
    "plotHoles": [
     "Events at the TVA happen 'outside time', so they have no real year. On this map they are grouped at the moment of the branch."
    ],
-   "group": "MCU"
+   "group": "MCU",
+   "causedBy": "s_heist"
   },
   {
    "id": "thanos2014",
@@ -158,7 +159,48 @@
    "plotHoles": [
     "Endgame never shows what happens to this branch without Thanos."
    ],
-   "group": "MCU"
+   "group": "MCU",
+   "causedBy": "s_heist"
+  },
+  {
+   "id": "heist2013",
+   "name": "Asgard, 2013 (Time Heist)",
+   "designation": "Branch of Earth-616",
+   "franchise": "Avengers: Endgame",
+   "studio": "Marvel Studios",
+   "kind": "branch",
+   "parent": "sacred",
+   "divergeYear": 2013,
+   "replaces": [],
+   "color": "#7fd1ff",
+   "startYear": null,
+   "nowYear": null,
+   "summary": "Thor and Rocket go back to Asgard during the Dark World. Rocket takes the Aether from Jane, Thor talks with his mother one last time, and he leaves with Mjölnir.",
+   "canon": "Avengers: Endgame. Steve later returns the Reality Stone (and Mjölnir) to this moment, so the branch closes.",
+   "plotHoles": [],
+   "group": "MCU",
+   "causedBy": "s_heist",
+   "closedBy": "s_stones_return"
+  },
+  {
+   "id": "heist1970",
+   "name": "Camp Lehigh, 1970 (Time Heist)",
+   "designation": "Branch of Earth-616",
+   "franchise": "Avengers: Endgame",
+   "studio": "Marvel Studios",
+   "kind": "branch",
+   "parent": "sacred",
+   "divergeYear": 1970,
+   "replaces": [],
+   "color": "#9be36d",
+   "startYear": null,
+   "nowYear": null,
+   "summary": "Tony and Steve jump to a 1970 army base for the Tesseract and fresh Pym Particles. Tony meets his father Howard; Steve sees Peggy through an office window.",
+   "canon": "Avengers: Endgame. Steve returns the Tesseract afterwards, so the branch closes.",
+   "plotHoles": [],
+   "group": "MCU",
+   "causedBy": "s_heist",
+   "closedBy": "s_stones_return"
   },
   {
    "id": "stevepeggy",
@@ -178,7 +220,8 @@
    "plotHoles": [
     "Endgame's directors and writers gave different answers on whether Steve lived on the Sacred Timeline or in a branch. Doomsday finally settles it: a branch the TVA came after."
    ],
-   "group": "MCU"
+   "group": "MCU",
+   "causedBy": "s_stones_return"
   },
   {
    "id": "wi_carter",
@@ -7657,6 +7700,40 @@
    ]
   },
   {
+   "id": "ny12_time",
+   "universe": "tva",
+   "year": 2012,
+   "yearApprox": false,
+   "outsideTime": false,
+   "title": "The Ancient One Gives Up the Time Stone",
+   "desc": "Bruce convinces the Ancient One to hand over the Time Stone, on the promise that it will be returned.",
+   "titleRef": "t_endgame",
+   "cast": [
+    "ancient_one"
+   ],
+   "needs": [],
+   "blockedBy": [],
+   "kills": [],
+   "sets": []
+  },
+  {
+   "id": "ny12_caps",
+   "universe": "tva",
+   "year": 2012,
+   "yearApprox": false,
+   "outsideTime": false,
+   "title": "Captain America Fights Himself",
+   "desc": "Steve takes the Mind Stone's sceptre from HYDRA agents in an elevator, then has to fight his own 2012 self.",
+   "titleRef": "t_endgame",
+   "cast": [
+    "steve"
+   ],
+   "needs": [],
+   "blockedBy": [],
+   "kills": [],
+   "sets": []
+  },
+  {
    "id": "tva_escape",
    "universe": "tva",
    "year": 2012,
@@ -7772,6 +7849,44 @@
    ]
   },
   {
+   "id": "t14_morag",
+   "universe": "thanos2014",
+   "year": 2014,
+   "yearApprox": false,
+   "outsideTime": false,
+   "title": "Rhodey and Nebula Take the Power Stone",
+   "desc": "On Morag, Rhodey and Nebula knock out Peter Quill and take the Orb, but Nebula's implants link to her 2014 self.",
+   "titleRef": "t_endgame",
+   "cast": [
+    "rhodey",
+    "nebula"
+   ],
+   "needs": [],
+   "blockedBy": [],
+   "kills": [],
+   "sets": []
+  },
+  {
+   "id": "t14_vormir",
+   "universe": "thanos2014",
+   "year": 2014,
+   "yearApprox": false,
+   "outsideTime": false,
+   "title": "Natasha Gives Her Life on Vormir",
+   "desc": "Natasha and Clint fight over who will be the sacrifice. Natasha lets go, and Clint gets the Soul Stone.",
+   "titleRef": "t_endgame",
+   "cast": [
+    "natasha",
+    "clint"
+   ],
+   "needs": [],
+   "blockedBy": [],
+   "kills": [
+    "natasha"
+   ],
+   "sets": []
+  },
+  {
    "id": "t14_memories",
    "universe": "thanos2014",
    "year": 2014,
@@ -7807,7 +7922,97 @@
    "kills": [],
    "sets": [
     "thanos_gone"
-   ]
+   ],
+   "leadsTo": "s_battle_earth"
+  },
+  {
+   "id": "h13_frigga",
+   "universe": "heist2013",
+   "year": 2013,
+   "yearApprox": false,
+   "outsideTime": false,
+   "title": "Thor Says Goodbye to His Mother",
+   "desc": "Hiding from the Dark World battle, Thor runs into Frigga. She sees straight through him and tells him to be who he is, not who he's meant to be.",
+   "titleRef": "t_endgame",
+   "cast": [
+    "thor",
+    "frigga"
+   ],
+   "needs": [],
+   "blockedBy": [],
+   "kills": [],
+   "sets": []
+  },
+  {
+   "id": "h13_aether",
+   "universe": "heist2013",
+   "year": 2013,
+   "yearApprox": false,
+   "outsideTime": false,
+   "title": "Rocket Takes the Aether from Jane",
+   "desc": "Rocket draws the Reality Stone out of a sleeping Jane Foster.",
+   "titleRef": "t_endgame",
+   "cast": [
+    "rocket",
+    "jane"
+   ],
+   "needs": [],
+   "blockedBy": [],
+   "kills": [],
+   "sets": []
+  },
+  {
+   "id": "h13_mjolnir",
+   "universe": "heist2013",
+   "year": 2013,
+   "yearApprox": false,
+   "outsideTime": false,
+   "title": "Thor Summons Mjölnir",
+   "desc": "Thor finds he's still worthy and takes the 2013 Mjölnir to the future with him.",
+   "titleRef": "t_endgame",
+   "cast": [
+    "thor"
+   ],
+   "needs": [],
+   "blockedBy": [],
+   "kills": [],
+   "sets": []
+  },
+  {
+   "id": "h70_tesseract",
+   "universe": "heist1970",
+   "year": 1970,
+   "yearApprox": false,
+   "outsideTime": false,
+   "title": "Tony Takes the Tesseract",
+   "desc": "Disguised at Camp Lehigh, Tony steals the Tesseract and has an unexpected talk with Howard Stark about becoming a father.",
+   "titleRef": "t_endgame",
+   "cast": [
+    "tony",
+    "howard"
+   ],
+   "needs": [],
+   "blockedBy": [],
+   "kills": [],
+   "sets": []
+  },
+  {
+   "id": "h70_pym",
+   "universe": "heist1970",
+   "year": 1970,
+   "yearApprox": false,
+   "outsideTime": false,
+   "title": "Steve Takes Pym Particles",
+   "desc": "Steve slips into Hank Pym's lab for enough Pym Particles to get everyone home, and glimpses Peggy at work.",
+   "titleRef": "t_endgame",
+   "cast": [
+    "steve",
+    "peggy"
+   ],
+   "needs": [],
+   "blockedBy": [],
+   "kills": [],
+   "sets": []
   },
   {
    "id": "sp_home",
